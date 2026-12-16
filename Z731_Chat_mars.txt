@@ -17,6 +17,7 @@
 编译samples/android/marsSampleChat
 修复
 部署到整机上调试
+编译samples/android/xlogSample
 
 
 
