@@ -4,7 +4,7 @@
 
 ## 源码集成的核心依赖
 
-| 第三方库 | 仓库位置 | 用途 | 官方主页 | GitHub |
+| 第三方库 | 仓库位置 | 简介 | 官方主页 | GitHub |
 | --- | --- | --- | --- | --- |
 | [Boost](https://www.boost.org/) | [`mars/boost/`](../mars/boost) | 提供协程、上下文切换、智能指针、字符串处理、系统、线程等 C++ 基础设施。Mars 的公共模块和网络模块多处依赖 Boost 接口。 | [boost.org](https://www.boost.org/) | [boostorg/boost](https://github.com/boostorg/boost) |
 | [OpenSSL](https://openssl.org/) | [`mars/openssl/`](../mars/openssl) | 提供 TLS、证书、摘要、随机数、对称与非对称加密等密码学能力，并按 Android、iOS、macOS、Linux 和 Windows 平台提供预构建库或源代码集成。 | [openssl.org](https://openssl.org/) | [openssl/openssl](https://github.com/openssl/openssl) |
@@ -21,7 +21,7 @@
 
 ## Android 示例依赖
 
-| 第三方库 | 声明位置 | 版本 | 用途 | 官方主页 | GitHub |
+| 第三方库 | 声明位置 | 版本 | 简介 | 官方主页 | GitHub |
 | --- | --- | --- | --- | --- | --- |
 | [Android Support AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 26.1.0 | 提供向后兼容的 Activity、主题和基础 UI 能力。 | [AndroidX/AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) | [androidx/androidx](https://github.com/androidx/androidx) |
 | [Android Support CardView](https://developer.android.com/develop/ui/views/layout/cardview) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 26.1.0 | 提供卡片阴影和圆角容器。 | [CardView](https://developer.android.com/develop/ui/views/layout/cardview) | [androidx/androidx](https://github.com/androidx/androidx) |
@@ -39,14 +39,14 @@
 
 ## iOS 和其他示例依赖
 
-| 第三方库 | 仓库位置 | 用途 | 官方主页 | GitHub |
+| 第三方库 | 仓库位置 | 简介 | 官方主页 | GitHub |
 | --- | --- | --- | --- | --- |
 | [AFNetworking](https://afnetworking.com/) | [`samples/benchmark/benchmark_afnetworking_mars.mm`](../samples/benchmark/benchmark_afnetworking_mars.mm) | iOS 网络性能基准示例中的传统 HTTP 客户端，用于与 Mars 短连接进行耗时、成功率和弱网恢复对比。 | [afnetworking.com](https://afnetworking.com/) | [AFNetworking/AFNetworking](https://github.com/AFNetworking/AFNetworking) |
 | [Protocol Buffers Objective-C](https://protobuf.dev/) | [`samples/iOS/iOSDemo/Proto/protobuf/`](../samples/iOS/iOSDemo/Proto/protobuf) | iOS 示例中的 Objective-C Protobuf 消息类型和运行时实现。 | [protobuf.dev](https://protobuf.dev/) | [protocolbuffers/protobuf](https://github.com/protocolbuffers/protobuf) |
 
 ## Server 示例依赖
 
-| 第三方库 | 声明位置 | 版本 | 用途 | 官方主页 | GitHub |
+| 第三方库 | 声明位置 | 版本 | 简介 | 官方主页 | GitHub |
 | --- | --- | --- | --- | --- | --- |
 | [Netty](https://netty.io/) | [`samples/Server/server/build.gradle`](../samples/Server/server/build.gradle) | 4.0.4.Final | 提供代理服务器的高性能异步网络通信、编解码器和事件循环。 | [netty.io](https://netty.io/) | [netty/netty](https://github.com/netty/netty) |
 | [Jersey](https://eclipse-ee4j.github.io/jersey/) | [`samples/Server/server/build.gradle`](../samples/Server/server/build.gradle) | 2.14 | 提供示例 Web 服务端的 JAX-RS HTTP Servlet/REST 能力。 | [eclipse-ee4j.github.io/jersey](https://eclipse-ee4j.github.io/jersey/) | [eclipse-ee4j/jersey](https://github.com/eclipse-ee4j/jersey) |
@@ -60,7 +60,7 @@
 
 ## 构建与发布工具依赖
 
-| 工具或插件 | 声明位置 | 版本 | 用途 | 官方主页 | 官方源码/GitHub |
+| 工具或插件 | 声明位置 | 版本 | 简介 | 官方主页 | 官方源码/GitHub |
 | --- | --- | --- | --- | --- | --- |
 | [Android Gradle Plugin](https://developer.android.com/build) | [`mars/build.gradle`](../mars/build.gradle) | 4.1.0 | 构建和打包 Android Library/Application，配置 Native 构建、AAR、资源和签名等流程。 | [developer.android.com/build](https://developer.android.com/build) | [AOSP 官方源码（非 GitHub）](https://android.googlesource.com/platform/tools/base/) |
 | [android-maven-publish](https://plugins.gradle.org/plugin/digital.wup.android-maven-publish) | [`mars/build.gradle`](../mars/build.gradle) | 3.6.2 | 配合 Gradle 发布 Android AAR/Maven 构件。 | [gradle/wup](https://plugins.gradle.org/plugin/digital.wup.android-maven-publish) | [wupdigital/android-maven-publish](https://github.com/wupdigital/android-maven-publish) |
