@@ -10,5 +10,15 @@
 
 
 
+编译samples/Mac
+
+
+编译samples/android
+编译samples/android/marsSampleChat
+修复
+
+
+
+
 
 

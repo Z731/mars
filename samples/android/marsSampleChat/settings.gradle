@@ -2,3 +2,6 @@ rootProject.name = 'mars-android-sample'
 
 include ':app'
 include ':wrapper'
+include ':mars-core'
+
+project(':mars-core').projectDir = file('../../../mars/libraries/mars_android_sdk')
