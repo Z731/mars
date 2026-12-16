@@ -27,6 +27,8 @@
 编译samples/android/xlogSample
 部署到整机上调试
 
+编译samples/Server
+
 
 
 
@@ -39,7 +41,7 @@
 总结samples/android/marsSampleChat
 总结为md文档
 
-
-
+总结samples/Server
+总结为md文档
 
 
