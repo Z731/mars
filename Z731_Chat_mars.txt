@@ -33,7 +33,8 @@
 
 编译mars android
 编译mars
-将samples中的mars依赖设置为本地编译的版本
+将samples/android中的mars依赖设置为本地编译的版本
+部署到真机上调试
 
 
 编译samples/Server

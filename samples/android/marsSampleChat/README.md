@@ -21,6 +21,12 @@
 
 ## 工程模块
 
+### 本地 Mars 依赖
+
+应用和本地 wrapper 使用 `mars/libraries/mars_android_sdk/build/outputs/aar/mars_android_sdk-release.aar`，不再下载 `mars-core`。构建样例前需要先构建该 AAR；重新编译 Mars 后也要重新打包 AAR。AAR 应包含 `arm64-v8a`（API 21）和 `armeabi-v7a`（API 19）原生库，以保持本样例的最低 Android 版本。
+
+本仓库的 ARMv7 OpenSSL 静态库不能直接用于 API 19 链接：需要用与头文件相同的 OpenSSL 1.1.1l 源码重新构建 API 19 版本，再通过 CMake 的 `SSL_LIB` 和 `CRYPT_LIB` 参数指定其静态库。构建本地 Mars 和另一个样例的具体命令见 [xlogSample 的本地构建说明](../xlogSample/README.md#本地-mars-构建)。
+
 ### app
 
 `app` 是示例应用，包含 Activity、聊天业务、数据模型、Proto 协议和 UI 资源。

@@ -82,10 +82,71 @@ Native 函数最终向 Java 返回：
 - `compileSdkVersion`：26
 - `minSdkVersion`：16
 - `targetSdkVersion`：26
-- Mars XLog 依赖：`com.tencent.mars:mars-xlog:1.2.6`
+- Mars XLog Java 源码：`mars/libraries/mars_xlog_sdk/src/main/java`
 - 使用 CMake 通过外部 Native Build 编译代码。
 - 使用 C++ Shared Runtime：`ANDROID_STL=c++_shared`。
-- 构建时从 XLog AAR 中提取各 ABI 的 JNI 共享库。
+- 64 位 JNI 库来自本地 Mars AAR；32 位 JNI 库来自 API 16 本地构建。构建时复制到应用的 `build` 目录，不覆盖源码目录内的旧库。
+
+## 本地 Mars 构建
+
+以下命令从仓库根目录执行，使用 JDK 11、Android NDK 21.1、CMake 3.10.2 和 NDK 30 的 LLVM 归档工具。SDK 路径和 NDK 版本可按本机环境调整。先构建与仓库头文件版本一致、兼容 API 19 的 OpenSSL；原有 ARMv7 OpenSSL 静态库不支持 API 19。
+
+```sh
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export NDK="$ANDROID_HOME/ndk/21.1.6352462"
+export TOOLS="$ANDROID_HOME/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin"
+export CMAKE="$ANDROID_HOME/cmake/3.10.2.4988404/bin/cmake"
+export OPENSSL_BUILD="$PWD/mars/cmake_build/openssl-api19"
+mkdir -p "$OPENSSL_BUILD"
+curl -fsSL https://github.com/openssl/openssl/archive/refs/tags/OpenSSL_1_1_1l.tar.gz |
+  tar -xz -C "$OPENSSL_BUILD" --strip-components=1
+(
+  cd "$OPENSSL_BUILD"
+  export ANDROID_NDK_HOME="$NDK"
+  export PATH="$NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin:$PATH"
+  ./Configure android-arm -D__ANDROID_API__=19 no-shared no-tests
+  make -j8 AR="$TOOLS/llvm-ar" RANLIB="$TOOLS/llvm-ranlib" build_libs
+)
+```
+
+配置并编译各 ABI。API 16 构建仅需 `marsxlog`，不链接 OpenSSL：
+
+```sh
+configure_mars() {
+  "$CMAKE" -Hmars -B"$1" \
+    -DCMAKE_BUILD_TYPE=Release -DANDROID_ABI="$2" -DANDROID_PLATFORM="$3" \
+    -DANDROID_NDK="$NDK" -DANDROID_STL=c++_shared \
+    -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+    -DCMAKE_AR="$TOOLS/llvm-ar" -DCMAKE_RANLIB="$TOOLS/llvm-ranlib" "${@:4}"
+}
+configure_mars mars/cmake_build/android-armeabi-v7a-api16 armeabi-v7a android-16
+"$CMAKE" --build mars/cmake_build/android-armeabi-v7a-api16 --target marsxlog -- -j8
+configure_mars mars/cmake_build/android-armeabi-v7a-api19 armeabi-v7a android-19 \
+  -DSSL_LIB="$OPENSSL_BUILD/libssl.a" -DCRYPT_LIB="$OPENSSL_BUILD/libcrypto.a"
+"$CMAKE" --build mars/cmake_build/android-armeabi-v7a-api19 -- -j8
+configure_mars mars/cmake_build/fresh-arm64-v8a arm64-v8a android-21
+"$CMAKE" --build mars/cmake_build/fresh-arm64-v8a -- -j8
+```
+
+将编译结果放入 SDK 的本地产物目录并打包 AAR：
+
+```sh
+for abi in armeabi-v7a arm64-v8a; do
+  if [ "$abi" = armeabi-v7a ]; then
+    src=mars/cmake_build/android-armeabi-v7a-api19
+  else
+    src=mars/cmake_build/fresh-arm64-v8a
+  fi
+  dst="mars/libraries/mars_android_sdk/libs/$abi"
+  mkdir -p "$dst"
+  cp "$src/libmarsstn.so" "$src/libmarsxlog.so" "$dst/"
+  cp "$NDK/sources/cxx-stl/llvm-libc++/libs/$abi/libc++_shared.so" "$dst/"
+done
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+  mars/gradlew -p mars --no-daemon :libraries:mars_android_sdk:assembleRelease
+```
+
+然后使用各样例目录中的 Gradle Wrapper 构建。生成目录不纳入版本控制；缺少 AAR 或 API 16 的 `libmarsxlog.so` 时应先执行以上步骤。
 
 ## 动态库加载顺序
 

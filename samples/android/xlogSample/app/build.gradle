@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+def marsDir = rootProject.file('../../../mars')
+def marsAar = new File(marsDir, 'libraries/mars_android_sdk/build/outputs/aar/mars_android_sdk-release.aar')
+def marsArmv7Xlog = new File(marsDir, 'cmake_build/android-armeabi-v7a-api16/libmarsxlog.so')
+def marsJniDir = file("$buildDir/generated/mars/jniLibs")
+
+if (!marsAar.isFile() || !marsArmv7Xlog.isFile()) {
+    throw new GradleException("Build the local Mars AAR and API 16 ARMv7 libmarsxlog.so first.")
+}
+
 android {
     compileSdkVersion 26
     buildToolsVersion "28.0.3"
@@ -18,6 +27,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_shared"
+                arguments "-DMARS_XLOG_PATH=${marsJniDir}"
             }
         }
 
@@ -30,11 +40,12 @@ android {
     }
 
 
-//    sourceSets {
-//        main {
-//            jniLibs.srcDirs = ["src/main/jniLibs/jni"]
-//        }
-//    }
+    sourceSets {
+        main {
+            java.srcDir new File(marsDir, 'libraries/mars_xlog_sdk/src/main/java')
+            jniLibs.srcDirs = [marsJniDir]
+        }
+    }
 
     externalNativeBuild {
 
@@ -45,10 +56,6 @@ android {
 
 }
 
-configurations {
-    cmake_depends
-}
-
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     androidTestImplementation('com.android.support.test.espresso:espresso-core:2.2.2', {
@@ -56,21 +63,22 @@ dependencies {
     })
     implementation 'com.android.support:appcompat-v7:26.1.0'
     testImplementation 'junit:junit:4.12'
-    implementation "com.tencent.mars:mars-xlog:${VERSION_NAME}${VERSION_NAME_SUFFIX}"
-    cmake_depends "com.tencent.mars:mars-xlog:${VERSION_NAME}${VERSION_NAME_SUFFIX}"
 }
 
-task resolveDependencies {
-    project.configurations.each { configuration ->
-        if ("cmake_depends".equalsIgnoreCase(configuration.name)) {
-            def lib = configuration.resolve()[0]
-            copy {
-                from zipTree(lib)
-                into "${project.rootDir}/${project.name}/src/main/jniLibs/"
-                include "jni/**/*.so"
-            }
-        }
+task prepareLocalMars(type: Copy) {
+    from(zipTree(marsAar)) {
+        include 'jni/arm64-v8a/libmarsxlog.so'
+        eachFile { path = path.substring('jni/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(marsArmv7Xlog) {
+        into 'armeabi-v7a'
+    }
+    into marsJniDir
+}
+
+tasks.configureEach {
+    if (name.startsWith('generateJsonModel') || (name.startsWith('merge') && name.endsWith('JniLibFolders'))) {
+        dependsOn prepareLocalMars
     }
 }
-
-build.dependsOn resolveDependencies

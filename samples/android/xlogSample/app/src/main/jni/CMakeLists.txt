@@ -6,8 +6,9 @@ add_library(native-lib SHARED native-lib.cpp)
 
 find_library(log-lib log)
 
-set(XLOG_PATH ../jniLibs/jni/${ANDROID_ABI}/)
+set(XLOG_PATH "${MARS_XLOG_PATH}/${ANDROID_ABI}")
 
+unset(XLOG_LIB CACHE)
 find_library(XLOG_LIB marsxlog PATHS ${XLOG_PATH} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
 
 target_link_libraries(native-lib ${log-lib} ${XLOG_LIB})
