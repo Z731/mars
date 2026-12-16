@@ -1,0 +1,14 @@
+提交到git
+全部提交到git
+提交到github
+全部提交到github
+推送到github
+全部推送到github
+将所有变更都提交并推送
+以后的提交都用中文Message
+
+
+
+
+
+
