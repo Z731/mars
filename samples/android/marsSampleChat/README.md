@@ -3,3 +3,229 @@
 对博主开放分享的精神表示感谢。
 
 如若博主介意我们用于 demo 中，请联系我们，我们会删除。谢谢。
+
+# marsSampleChat
+
+`marsSampleChat` 是一个基于 Tencent Mars 的 Android 聊天示例工程，用于演示消息列表展示、基于 STN 的消息收发、应用内推送分发和连接统计功能。
+
+## 功能概览
+
+- 使用 Mars 进行长连接、短连接和任务消息传输。
+- 展示服务器提供的聊天话题列表，并支持下拉刷新。
+- 在聊天页面发送文本消息。
+- 接收服务器主动推送，并按话题刷新聊天记录。
+- 使用 Xlog 写入文件日志并输出控制台日志。
+- 展示流量、任务、连接状态和 SDT 统计页面。
+
+示例界面借鉴于 weidi1989 的 [Android 之高仿微信聊天的界面](http://blog.csdn.net/way_ping_li/article/details/8008435)，对博主的分享表示感谢。
+
+## 工程模块
+
+### app
+
+`app` 是示例应用，包含 Activity、聊天业务、数据模型、Proto 协议和 UI 资源。
+
+主要入口：
+
+- [ConversationActivity.java](app/src/main/java/com/tencent/mars/sample/ConversationActivity.java)：话题列表页面。
+- [ChatActivity.java](app/src/main/java/com/tencent/mars/sample/chat/ChatActivity.java)：聊天页面。
+- [SampleApplicaton.java](app/src/main/java/com/tencent/mars/sample/SampleApplicaton.java)：Application 初始化入口。
+- [MarsServiceNative.java](wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceNative.java)：实际运行 Mars 的 Android Service。
+
+### wrapper
+
+`wrapper` 是应用和 Mars Native 服务之间的封装模块。
+
+主要职责：
+
+- 通过 AIDL 提供任务发送、取消、账号设置和前后台切换接口。
+- 管理长短连接任务。
+- 解码和分发服务端推送。
+- 向客户端暴露统一的 `MarsServiceProxy` API。
+
+## 启动和初始化
+
+应用启动时，[SampleApplicaton.java](app/src/main/java/com/tencent/mars/sample/SampleApplicaton.java) 完成以下初始化：
+
+1. 加载 `c++_shared` 和 `marsxlog` Native 库。
+2. 打开异步 Xlog，日志目录位于外部存储的 `/marssample/log`。
+3. 设置 Mars 服务 Profile。
+4. 将长连接服务器配置为 `marsopen.cn`。
+5. 初始化随机匿名账号：
+   - 随机 `uin`
+   - 固定用户名 `anonymous`
+6. 初始化 `MarsServiceProxy`。
+7. 注册 Activity 事件连接。
+
+首次进入聊天页面时，用户需要输入昵称，昵称会写入当前运行时的账号信息。
+
+## Mars 服务配置
+
+[MarsServiceNative.java](wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceNative.java) 在 Service 创建时：
+
+1. 创建 `MarsServiceStub`。
+2. 设置 App、STN 和 SDT 回调。
+3. 初始化 Mars PlatformComm。
+4. 配置长连接和短连接地址。
+5. 设置客户端产品 ID。
+6. 启动 Mars。
+7. 确保长连接建立。
+
+Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/DebugMarsServiceProfile.java)，主要参数包括：
+
+| 参数 | 说明 |
+| --- | --- |
+| 长连接地址 | `marsopen.cn` |
+| 长连接端口 | 工程配置的默认端口 |
+| 短连接端口 | 工程配置的默认端口 |
+| Product ID | Mars 示例客户端产品标识 |
+
+## 会话列表流程
+
+[ConversationActivity.java](app/src/main/java/com/tencent/mars/sample/ConversationActivity.java) 是应用入口。
+
+启动后会：
+
+1. 检查外部存储写入权限。
+2. 创建连接状态和推送监听。
+3. 通过 `/mars/getconvlist` 拉取话题列表。
+4. 将话题名称、标题和公告展示在 RecyclerView 中。
+5. 支持下拉刷新和重新请求话题列表。
+
+请求使用 [main.proto](app/src/main/proto/main.proto) 中的 `ConversationListRequest`，响应使用其中的 `ConversationListResponse`。
+
+点击话题后，会把以下参数传给聊天页面：
+
+- `conversation_id`：话题标识。
+- `notice`：话题公告或标题。
+
+## 消息发送流程
+
+[ChatActivity.java](app/src/main/java/com/tencent/mars/sample/chat/ChatActivity.java) 管理输入框、消息列表和发送按钮。
+
+点击发送时：
+
+1. 校验消息不能为空。
+2. 立即把消息加入本地聊天数据。
+3. 创建 [TextMessageTask.java](app/src/main/java/com/tencent/mars/sample/chat/TextMessageTask.java)。
+4. 将访问令牌、发送者、接收者、文本和话题编码为 [chat.proto](app/src/main/proto/chat.proto) 的 `SendMessageRequest`。
+5. 使用 `MarsServiceProxy.send()` 提交任务。
+
+`TextMessageTask` 的 `@TaskProperty` 配置：
+
+```java
+host = "marsopen.cn"
+path = "/mars/sendmessage"
+cmdID = CMD_ID_SEND_MESSAGE
+longChannelSupport = true
+shortChannelSupport = false
+```
+
+该任务只支持通过长连接发送。
+
+## 消息接收流程
+
+服务端推送链路如下：
+
+```text
+Mars 长连接
+  -> MarsServiceNative
+  -> MarsServiceProxy 推送过滤器
+  -> MainService.pushMessages 阻塞队列
+  -> MessageHandler 或 StatisticHandler
+  -> 发送 Android 广播
+  -> ChatDataCore BroadcastReceiver
+  -> 按 topic 保存消息
+  -> ChatActivity Observer 刷新列表
+```
+
+[MainService.java](app/src/main/java/com/tencent/mars/sample/core/MainService.java) 中维护一个接收线程和消息队列：
+
+1. `process()` 接收推送并放入队列。
+2. 接收线程依次尝试各业务处理器。
+3. 首个能够处理该 CMD ID 的处理器返回成功后停止分发。
+
+[MessageHandler.java](app/src/main/java/com/tencent/mars/sample/core/MessageHandler.java) 处理 CMD ID `PUSHCMD`，使用 [messagepush.proto](app/src/main/proto/messagepush.proto) 中的 `MessagePush` 解码推送内容。
+
+解码后会发送 `com.tencent.mars.RecvMessagePush` 广播，携带：
+
+- `msgfrom`：发送者。
+- `msgcontent`：消息内容。
+- `msgtopic`：目标话题。
+
+[ChatDataCore.java](app/src/main/java/com/tencent/mars/sample/chat/ChatDataCore.java) 使用 `ConcurrentHashMap<String, List<ChatMsgEntity>>` 按话题保存消息，并通过 `Observable` 通知聊天界面刷新。
+
+## Proxy 和任务封装
+
+[MarsServiceProxy.java](wrapper/src/main/java/com/tencent/mars/sample/wrapper/remote/MarsServiceProxy.java) 是应用侧代理。
+
+主要机制：
+
+- 单例启动后台 Worker 线程。
+- 使用阻塞队列暂存待发送任务。
+- 没有绑定 Mars Service 时先启动并绑定服务。
+- 绑定完成后将任务及属性传给远程 Service。
+- 保存任务 ID，以支持取消任务。
+- 注册推送过滤器，按 CMD ID 分发推送。
+
+[NanoMarsTaskWrapper.java](wrapper/src/main/java/com/tencent/mars/sample/wrapper/remote/NanoMarsTaskWrapper.java) 提供 Protocol Buffer Lite 的编码和解码：
+
+- `req2buf()`：调用 `onPreEncode()` 后将请求编码为字节数组。
+- `buf2resp()`：将响应字节数组合并到生成的 Builder。
+- `onPreEncode()`：在发送前修改或补充请求。
+- `onPostDecode()`：在解析响应后处理业务结果。
+- `onTaskEnd()`：处理网络错误、超时、取消和最终状态。
+
+## 会话和消息的数据模型
+
+[Conversation.java](app/src/main/java/com/tencent/mars/sample/Conversation.java) 表示话题条目：
+
+- `topic`：话题标识。
+- `name`：话题名称。
+- `notice`：话题公告或说明。
+
+[ChatMsgEntity.java](app/src/main/java/com/tencent/mars/sample/chat/ChatMsgEntity.java) 表示单条聊天记录：
+
+- `name`：发送者昵称。
+- `date`：本地格式化时间。
+- `message`：消息文本。
+- `msgType`：区分自己发送的消息和接收到的消息。
+
+聊天记录只保存在内存中，不会持久化到数据库或文件。
+
+## 协议定义
+
+工程使用 Protocol Buffer Lite：
+
+| Proto 文件 | 主要内容 |
+| --- | --- |
+| [main.proto](app/src/main/proto/main.proto) | CMD ID、话题列表请求和响应 |
+| [chat.proto](app/src/main/proto/chat.proto) | 聊天消息发送请求和响应 |
+| [messagepush.proto](app/src/main/proto/messagepush.proto) | 长连接主动推送 |
+
+主要 CMD ID：
+
+- `CMD_ID_SEND_MESSAGE = 3`
+- `CMD_ID_CONVERSATION_LIST = 4`
+- `CMD_ID_JOINTOPIC = 5`
+- `CMD_ID_LEFTTOPIC = 7`
+
+## 日志与统计
+
+示例使用 Mars Xlog：
+
+- Debug 构建开启控制台日志和 `VERBOSE` 文件日志。
+- Release 构建关闭控制台日志并使用 `INFO` 文件日志。
+- 异步写入外部存储的 `/marssample/log`。
+
+应用还注册了 CGI 历史、连接状态、流量、推送消息和 SDT 结果监听，用于统计页面展示。
+
+## 限制和注意事项
+
+- 消息只保存在进程内存中，重启后丢失。
+- 示例服务器只向当前保持长连接的客户端推送消息。
+- Mars Sample 未运行时无法接收推送。
+- 推送采用服务器处理顺序，不以消息自身时间排序。
+- 示例中使用固定访问令牌 `test_token`，不包含完整认证体系。
+- `MarsServiceProxy.accountInfo` 通过匿名随机账号初始化，后续昵称只更新运行时账号对象。
+
