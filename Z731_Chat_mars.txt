@@ -23,11 +23,15 @@
 编译samples/android/marsSampleChat
 修复
 部署到真机上调试
-
+将samples/android/marsSampleChat部署到真机上调试
 
 
 编译samples/android/xlogSample
 部署到真机上调试
+将samples/android/xlogSample部署到真机上调试
+
+
+编译mars android
 
 
 
@@ -46,6 +50,16 @@ samples/Server是samples/android/marsSampleChat的服务端吗
 是的。Server 是 marsSampleChat 配套的示例服务端，提供 8081 TCP 代理和 8080 HTTP 接口。
 但客户端当前默认连接 marsopen.cn，不会自动连接本机服务；需要配置客户端地址并设置端口转发。
 配置客户端地址并设置端口转发
+怎么测试客户端和服务端通信是否正常
+
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:8081 tcp:8081
+adb reverse --list
+adb: error: more than one device/emulator
+adb: error: more than one device/emulator
+error: more than one device/emulator
+
+两台设备都设置转发
 
 
 
