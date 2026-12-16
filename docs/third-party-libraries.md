@@ -60,9 +60,9 @@
 
 ## 构建与发布工具依赖
 
-| 工具或插件 | 声明位置 | 版本 | 用途 | 官方主页 | GitHub |
+| 工具或插件 | 声明位置 | 版本 | 用途 | 官方主页 | 官方源码/GitHub |
 | --- | --- | --- | --- | --- | --- |
-| [Android Gradle Plugin](https://developer.android.com/build) | [`mars/build.gradle`](../mars/build.gradle) | 4.1.0 | 构建和打包 Android Library/Application，配置 Native 构建、AAR、资源和签名等流程。 | [developer.android.com/build](https://developer.android.com/build) | [AOSP Android Tools](https://android.googlesource.com/platform/tools/base/) |
+| [Android Gradle Plugin](https://developer.android.com/build) | [`mars/build.gradle`](../mars/build.gradle) | 4.1.0 | 构建和打包 Android Library/Application，配置 Native 构建、AAR、资源和签名等流程。 | [developer.android.com/build](https://developer.android.com/build) | [AOSP 官方源码（非 GitHub）](https://android.googlesource.com/platform/tools/base/) |
 | [android-maven-publish](https://plugins.gradle.org/plugin/digital.wup.android-maven-publish) | [`mars/build.gradle`](../mars/build.gradle) | 3.6.2 | 配合 Gradle 发布 Android AAR/Maven 构件。 | [gradle/wup](https://plugins.gradle.org/plugin/digital.wup.android-maven-publish) | [wupdigital/android-maven-publish](https://github.com/wupdigital/android-maven-publish) |
 | [android-maven-gradle-plugin](https://plugins.gradle.org/plugin/com.github.dcendents.android-maven) | [`marsSampleChat/build.gradle`](../samples/android/marsSampleChat/build.gradle) | 2.1 | 为示例工程提供 Android Maven/发布相关 Gradle 配置。 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/com.github.dcendents.android-maven) | [dcendents/android-maven-gradle-plugin](https://github.com/dcendents/android-maven-gradle-plugin) |
 | [Protobuf Gradle Plugin](https://github.com/google/protobuf-gradle-plugin) | [`samples/android/marsSampleChat/build.gradle`](../samples/android/marsSampleChat/build.gradle)、[`samples/Server/server/build.gradle`](../samples/Server/server/build.gradle) | 0.7.3 | 从 `.proto` 文件调用 `protoc`，并将生成的 Java 或 Android Lite 源码接入 Gradle 构建。 | [protobuf.dev](https://protobuf.dev/) | [google/protobuf-gradle-plugin](https://github.com/google/protobuf-gradle-plugin) |
