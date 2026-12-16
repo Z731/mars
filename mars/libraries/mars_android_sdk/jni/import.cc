@@ -10,6 +10,18 @@ void ImportLibs() {
     extern void ExportBaseEvent();
     ExportBaseEvent();
 
+    extern void ExportJniContext();
+    ExportJniContext();
+
+    extern void ExportAppManager();
+    ExportAppManager();
+
+    extern void ExportStnManager();
+    ExportStnManager();
+
+    extern void ExportSdtManager();
+    ExportSdtManager();
+
     extern void ExportSDT();
     ExportSDT();
 }

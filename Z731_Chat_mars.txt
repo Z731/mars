@@ -36,6 +36,18 @@
 将samples/android中的mars依赖设置为本地编译的版本
 部署到真机上调试
 
+已重新部署到两台真机，JNI 启动崩溃已修复；兼容性测试两台均通过。
+聊天通信仍未修复：Mars 2 manager 未初始化，无法连接服务端。尚未附加断点调试器，也未完成端到端通信验证。
+
+修复聊天通信：Mars 2 manager 未初始化，无法连接服务端。附加断点调试器，完成端到端通信验证。
+
+天通信已修复并完成双机验证；断点调试器未能完成附加
+在 Mars.init() 初始化 Mars 2 managers，并修复 STN callback bridge；服务端地址和 Debug IP 改为在 network core 创建后配置。
+ARMv7、ARM64 native 库、SDK AAR 和聊天 APK 均构建成功。JNI 兼容测试在两台设备上都通过（各 2 项）。
+两台设备均成功请求 /mars/getconvlist，并通过本机反向端口连接服务端。OPPO 发出的测试消息 mars2e2e20261216 已在华为端聊天界面显示。客户端已留在前台。
+README 已更新初始化与真机调试说明。
+调试器方面，ADB JDWP 转发已建立，但 JDK 8 和 21 的 jdb 都卡在 JDWP 握手阶段，因此没有确认断点命中。
+
 
 编译samples/Server
 

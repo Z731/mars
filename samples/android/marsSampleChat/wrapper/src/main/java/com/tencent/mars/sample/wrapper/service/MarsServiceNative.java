@@ -47,9 +47,14 @@ public class MarsServiceNative extends Service implements MarsService {
             return new DebugMarsServiceProfile();
         }
     };
+    private static String debugIP;
 
     public static void setProfileFactory(MarsServiceProfileFactory factory) {
         gFactory = factory;
+    }
+
+    public static void setDebugIP(String ip) {
+        debugIP = ip;
     }
 
     @Override
@@ -102,11 +107,17 @@ public class MarsServiceNative extends Service implements MarsService {
         // Initialize the Mars PlatformComm
         Mars.init(getApplicationContext(), new Handler(Looper.getMainLooper()));
 
+        StnLogic.setClientVersion(profile.productID());
+
         // Initialize the Mars
+        Mars.onCreate(true);
+
+        if (debugIP != null) {
+            StnLogic.setDebugIP(profile.longLinkHost(), debugIP);
+        }
+
         StnLogic.setLonglinkSvrAddr(profile.longLinkHost(), profile.longLinkPorts());
         StnLogic.setShortlinkSvrAddr(profile.shortLinkPort());
-        StnLogic.setClientVersion(profile.productID());
-        Mars.onCreate(true);
 
         StnLogic.makesureLongLinkConnected();
 

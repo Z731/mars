@@ -34,6 +34,7 @@ public class Mars {
      */
     public static void init(Context _context, Handler _handler) {
         PlatformComm.init(_context, _handler);
+        Mars2ManagerBootstrap.initialize(_context);
         hasInitialized = true;
     }
 

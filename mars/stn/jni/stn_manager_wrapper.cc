@@ -44,6 +44,7 @@ class JniStnManager {
         auto stnManagerCallbackWrapper = new jnicat::JniObjectWrapper<StnManagerJniCallback>(stnManagerJniCallback);
         stnManagerCallbackWrapper->instantiate(env, instance, "callbackHandle");
         stn_manager_cpp->SetCallback(stnManagerJniCallback);
+        stn_manager_cpp->GetStnCallbackBridge();
     }
 
     static void JniSetLonglinkSvrAddr(JNIEnv* env,

@@ -116,7 +116,7 @@ public class AppLogic {
      * mars回调获取用户帐号信息
      * @return
      */
-    private static AccountInfo getAccountInfo() {
+    public static AccountInfo getAccountInfo() {
         try {
             if (callBack == null) {
                 new NullPointerException("callback is null").printStackTrace();
@@ -133,7 +133,7 @@ public class AppLogic {
      * mars回调获取客户端版本号
      * @return
      */
-    private static int getClientVersion() {
+    public static int getClientVersion() {
         try {
             if (callBack == null) {
                 new NullPointerException("callback is null").printStackTrace();
@@ -151,7 +151,7 @@ public class AppLogic {
      * mars回调获取终端设备信息
      * @return
      */
-    private static DeviceInfo getDeviceType() {
+    public static DeviceInfo getDeviceType() {
         try {
             if (callBack == null) {
                 new NullPointerException("callback is null").printStackTrace();

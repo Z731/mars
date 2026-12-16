@@ -69,12 +69,30 @@ public class SampleApplicaton extends Application {
                 return new SampleMarsServiceProfile();
             }
         });
+        MarsServiceNative.setDebugIP(BuildConfig.DEBUG ? "127.0.0.1" : null);
 
-        // temporary fix: ip is invalid, ip:127.0.0.1. it will be remove in future.
-//        StnLogic.setDebugIP("localhost", "127.0.0.1");
-        if (BuildConfig.DEBUG) {
-            StnLogic.setDebugIP(DebugMarsServiceProfile.LONG_LINK_HOST, "127.0.0.1");
-        }
+        AppLogic.setCallBack(new AppLogic.ICallBack() {
+            @Override
+            public String getAppFilePath() {
+                return getFilesDir().getAbsolutePath();
+            }
+
+            @Override
+            public AppLogic.AccountInfo getAccountInfo() {
+                return accountInfo;
+            }
+
+            @Override
+            public int getClientVersion() {
+                return DebugMarsServiceProfile.PRODUCT_ID;
+            }
+
+            @Override
+            public AppLogic.DeviceInfo getDeviceType() {
+                return new AppLogic.DeviceInfo(android.os.Build.MANUFACTURER, android.os.Build.MODEL);
+            }
+        });
+
         // NOTE: MarsServiceProxy is for client/caller
         // Initialize MarsServiceProxy for local client, can be moved to other place
         MarsServiceProxy.init(this, getMainLooper(), null);

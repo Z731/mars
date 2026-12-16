@@ -4,6 +4,8 @@
 #include "comm/jni/util/scope_jenv.h"
 #include "comm/jni/util/var_cache.h"
 
+void ImportLibs();
+
 static void MyExceptionHandler(const std::string& stacktrace) {
     std::abort();
 }
@@ -11,6 +13,10 @@ static void MyExceptionHandler(const std::string& stacktrace) {
 extern "C" {
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* jvm, void* reserved) {
+#ifdef MARS_STN_JNI
+    ImportLibs();
+#endif
+
     ScopeJEnv jenv(jvm);
     VarCache::Singleton()->SetJvm(jvm);
 

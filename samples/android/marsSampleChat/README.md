@@ -25,6 +25,10 @@
 
 应用和本地 wrapper 使用 `mars/libraries/mars_android_sdk/build/outputs/aar/mars_android_sdk-release.aar`，不再下载 `mars-core`。构建样例前需要先构建该 AAR；重新编译 Mars 后也要重新打包 AAR。AAR 应包含 `arm64-v8a`（API 21）和 `armeabi-v7a`（API 19）原生库，以保持本样例的最低 Android 版本。
 
+SDK 的 `ICallBack` 保持原有接口；需要处理协议序列号的调用方可实现 `ISequenceCallBack`。未实现该扩展时，原有回调不接收客户端序列号，服务端序列号保持为 0。
+
+本地 Mars SDK 在 `Mars.init()` 中初始化 Mars 2 的 App、STN 和 SDT managers，并将旧版 STN 回调桥接到 Mars 2 callback bridge。Native manager JNI 包装器和 SDK 中的 Java manager 声明需要一起构建；仅替换 native 库不能完成初始化。
+
 本仓库的 ARMv7 OpenSSL 静态库不能直接用于 API 19 链接：需要用与头文件相同的 OpenSSL 1.1.1l 源码重新构建 API 19 版本，再通过 CMake 的 `SSL_LIB` 和 `CRYPT_LIB` 参数指定其静态库。构建本地 Mars 和另一个样例的具体命令见 [xlogSample 的本地构建说明](../xlogSample/README.md#本地-mars-构建)。
 
 ### app
@@ -71,11 +75,13 @@
 
 1. 创建 `MarsServiceStub`。
 2. 设置 App、STN 和 SDT 回调。
-3. 初始化 Mars PlatformComm。
-4. 配置长连接和短连接地址。
-5. 设置客户端产品 ID。
-6. 启动 Mars。
+3. 调用 `Mars.init()` 初始化 Mars PlatformComm 和 Mars 2 managers。
+4. 设置客户端产品 ID。
+5. 调用 `Mars.onCreate(true)` 创建 STN network core。
+6. 在 network core 创建后配置 Debug IP、长连接和短连接地址。
 7. 确保长连接建立。
+
+Debug 构建将 `marsopen.cn` 映射到设备的 `127.0.0.1`。真机调试前，对每台连接设备分别设置 `adb reverse tcp:8080 tcp:8080` 和 `adb reverse tcp:8081 tcp:8081`，使短连接和长连接到达本机服务。
 
 Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/DebugMarsServiceProfile.java)，主要参数包括：
 

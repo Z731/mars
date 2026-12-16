@@ -98,6 +98,9 @@ public class StnLogic {
         public Map<String, String> headers;
         public boolean longPolling;
         public int longPollingTimeout;
+        public int clientSequenceId;
+        public boolean needRealtimeNetInfo;
+        public Map<String, String> extraInfo = new HashMap<>();
     }
 
     public static final int INVALID_TASK_ID = -1;
@@ -162,6 +165,10 @@ public class StnLogic {
 
     private static ICallBack callBack = null;
 
+    static ICallBack getCallBack() {
+        return callBack;
+    }
+
     public static class CgiProfile {
         public long taskStartTime = 0;
         public long startConnectTime = 0;
@@ -169,11 +176,17 @@ public class StnLogic {
         public long startHandshakeTime = 0;
         public long handshakeSuccessfulTime = 0;
         public long startSendPacketTime = 0;
+        public long sendPacketFinishedTime = 0;
         public long startReadPacketTime = 0;
         public long readPacketFinishedTime = 0;
+        public long startEncodePacketTime = 0;
+        public long encodePacketFinishedTime = 0;
+        public long startDecodePacketTime = 0;
+        public long decodePacketFinishedTime = 0;
         public long rtt = 0;
         public int channelType = 0;
         public int protocolType = 0;    // 协议类型
+        public String netType = "";
         
         public CgiProfile(){}
 
@@ -295,6 +308,18 @@ public class StnLogic {
     }
 
     /**
+     * Optional callbacks for protocols that report client and server sequence IDs.
+     * Legacy ICallBack implementations do not receive these IDs.
+     */
+    public interface ISequenceCallBack extends ICallBack {
+        boolean req2Buf(int taskID, Object userContext, ByteArrayOutputStream reqBuffer,
+                        int[] errCode, int channelSelect, String host, int clientSequenceId);
+
+        int buf2Resp(int taskID, Object userContext, byte[] respBuffer, int[] errCode,
+                     int channelSelect, int[] serverSequenceId);
+    }
+
+    /**
      * DEBUG IP 说明
      * setLonglinkSvrAddr,setShortlinkSvrAddr,setDebugIP 均可用于设置DEBUG IP
      * setLonglinkSvrAddr: 设置长链接的DEBUG IP;
@@ -357,7 +382,11 @@ public class StnLogic {
     /**
      * 停止并清除所有未完成任务并重新初始化, 重新设置encoder version
      */
-    public static native void resetAndInitEncoderVersion(int packerEncoderVersion);
+    public static void resetAndInitEncoderVersion(int packerEncoderVersion) {
+        resetAndInitEncoderVersion(packerEncoderVersion, null);
+    }
+
+    public static native void resetAndInitEncoderVersion(int packerEncoderVersion, String packerEncoderName);
 
     /**
      * 设置备份IP,用于long/short svr均不可用的场景下
@@ -467,11 +496,15 @@ public class StnLogic {
      * @return
      */
 
-    private static boolean req2Buf(final int taskID, Object userContext, ByteArrayOutputStream reqBuffer, int[] errCode, int channelSelect, final String host) {
+    private static boolean req2Buf(final int taskID, Object userContext, ByteArrayOutputStream reqBuffer, int[] errCode, int channelSelect, final String host, int clientSequenceId) {
         try {
             if (callBack == null) {
                 new NullPointerException("callback is null").printStackTrace();
                 return false;
+            }
+            if (callBack instanceof ISequenceCallBack) {
+                return ((ISequenceCallBack) callBack).req2Buf(taskID, userContext, reqBuffer, errCode,
+                        channelSelect, host, clientSequenceId);
             }
             return callBack.req2Buf(taskID, userContext, reqBuffer, errCode, channelSelect, host);
         } catch (Exception e) {
@@ -488,11 +521,15 @@ public class StnLogic {
      * @param errCode   解包错误码
      * @return
      */
-    private static int buf2Resp(final int taskID, Object userContext, final byte[] respBuffer, int[] errCode, int channelSelect) {
+    private static int buf2Resp(final int taskID, Object userContext, final byte[] respBuffer, int[] errCode, int channelSelect, int[] serverSequenceId) {
         try {
             if (callBack == null) {
                 new NullPointerException("callback is null").printStackTrace();
                 return RESP_FAIL_HANDLE_TASK_END;
+            }
+            if (callBack instanceof ISequenceCallBack) {
+                return ((ISequenceCallBack) callBack).buf2Resp(taskID, userContext, respBuffer, errCode,
+                        channelSelect, serverSequenceId);
             }
             return callBack.buf2Resp(taskID, userContext, respBuffer, errCode, channelSelect);
         } catch (Exception e) {
