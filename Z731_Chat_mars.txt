@@ -22,12 +22,25 @@
 
 编译samples/android/marsSampleChat
 修复
-部署到整机上调试
+部署到真机上调试
+
+
 
 编译samples/android/xlogSample
-部署到整机上调试
+部署到真机上调试
+
+
 
 编译samples/Server
+
+samples/Server 的主代码编译和 WAR 打包成功（:server:assemble）。产物：server.war。
+我修正了 server/build.gradle 中错误的 Log4j 坐标，并排除了该服务端未使用的传递依赖。由于 Gradle 2.14.1 需要 Java 8，本次使用临时 Java 8 编译，之后已清理。
+完整的 :server:build 仍会在测试源码编译阶段失败：EchoCgiTest.java 和 GetConversationListCgiTest.java 引用了缺失的 com.tencent.mars.misc.Log；我没有修改测试代码。
+
+运行服务
+安装Java 8
+生成运行服务手册
+
 
 
 

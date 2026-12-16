@@ -42,25 +42,9 @@ Jetty 默认监听 **8080**，由 Jersey 扫描 `com.tencent.mars.webserver` 包
 
 ## 启动
 
-在本目录运行：
+macOS 上使用 JDK 8 启动 Jetty 和 Netty，具体步骤、验证方法及真机连接说明见[运行服务手册](./运行服务手册.md)。
 
-```sh
-python start_server.py
-```
-
-选择菜单中的平台选项后，脚本会调用 `:server:startProxyServer` Gradle 任务。该任务生成并启动代理与 Web 服务脚本，并配置 Android 设备到主机端口的 `adb reverse` 转发（8081 和 8080）。
-
-也可以直接调用 Gradle Wrapper：
-
-```sh
-./gradlew :server:startProxyServer
-```
-
-Windows 使用：
-
-```bat
-gradlew.bat :server:startProxyServer
-```
+项目还提供 `start_server.py` 和 `:server:startProxyServer` 辅助任务；其行为依赖操作系统和 `adb` 环境，建议按手册分别启动服务。
 
 ## 测试
 
