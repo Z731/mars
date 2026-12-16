@@ -40,8 +40,12 @@ samples/Server 的主代码编译和 WAR 打包成功（:server:assemble）。�
 运行服务
 安装Java 8
 生成运行服务手册
+将$HOME/Library/Android/sdk/platform-tools/路径加到环境变量
 
-
+samples/Server是samples/android/marsSampleChat的服务端吗
+是的。Server 是 marsSampleChat 配套的示例服务端，提供 8081 TCP 代理和 8080 HTTP 接口。
+但客户端当前默认连接 marsopen.cn，不会自动连接本机服务；需要配置客户端地址并设置端口转发。
+配置客户端地址并设置端口转发
 
 
 

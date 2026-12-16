@@ -72,6 +72,9 @@ public class SampleApplicaton extends Application {
 
         // temporary fix: ip is invalid, ip:127.0.0.1. it will be remove in future.
 //        StnLogic.setDebugIP("localhost", "127.0.0.1");
+        if (BuildConfig.DEBUG) {
+            StnLogic.setDebugIP(DebugMarsServiceProfile.LONG_LINK_HOST, "127.0.0.1");
+        }
         // NOTE: MarsServiceProxy is for client/caller
         // Initialize MarsServiceProxy for local client, can be moved to other place
         MarsServiceProxy.init(this, getMainLooper(), null);
