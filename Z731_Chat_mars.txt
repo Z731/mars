@@ -20,15 +20,20 @@
 
 编译samples/android
 
+
+
 编译samples/android/marsSampleChat
 修复
 部署到真机上调试
 将samples/android/marsSampleChat部署到真机上调试
 
 
+
 编译samples/android/xlogSample
 部署到真机上调试
 将samples/android/xlogSample部署到真机上调试
+
+
 
 
 编译mars android
@@ -47,6 +52,31 @@ ARMv7、ARM64 native 库、SDK AAR 和聊天 APK 均构建成功。JNI 兼容测
 两台设备均成功请求 /mars/getconvlist，并通过本机反向端口连接服务端。OPPO 发出的测试消息 mars2e2e20261216 已在华为端聊天界面显示。客户端已留在前台。
 README 已更新初始化与真机调试说明。
 调试器方面，ADB JDWP 转发已建立，但 JDK 8 和 21 的 jdb 都卡在 JDWP 握手阶段，因此没有确认断点命中。
+
+确认断点命中
+
+尚未确认断点命中。 OPPO 的 JDWP 转发已建立，但 jdb 一直等待握手，断点未能设置。
+已退出等待调试器模式，两台客户端均已恢复运行。
+
+确认断点命中
+
+未能确认断点命中。 两台设备的应用都进入了“等待调试器”状态，ADB 转发也建立了；但 JDB 在 JDWP 握手处持续阻塞，未能设置断点或取得暂停时的调用栈，因此不能说断点已命中。
+我已清除调试等待和临时转发，并确认两台设备的聊天客户端已恢复运行，均成功请求本地服务端的 /mars/getconvlist。
+
+确认断点命中
+
+断点已命中。
+断点命中证据
+华为 LIO_AN00m，主进程：ConversationActivity.onCreate（ConversationActivity.java:81），线程 main，完整调用栈已取到。
+华为 LIO_AN00m，Mars 服务进程 :marsservice：MarsServiceStub.onTaskEnd（MarsServiceStub.java:217），线程 mars::20146。调用栈上一层是 Mars2StnManagerCallBack.onTaskEnd，说明 Mars 2 到旧回调的桥接在运行时生效。
+命中时变量为 taskID=2, errType=4, errCode=-10087。
+之前卡住的原因
+Android Studio 占用了手机上应用的 JDWP 通道，JDWP 同一时间只允许一个调试器连接，所以 jdb 一直卡在握手。我按你的选择正常退出了 Android Studio，之后握手立刻成功。
+命中时的失败是我造成的
+退出 Android Studio 后，ADB 守护进程重启，adb reverse 映射丢失，所以命中时任务以套接字错误结束。我已对两台设备重新设置 8080/8081 映射，并重启客户端。两台设备的 /mars/getconvlist 都返回 err(0, 0, 0)，即请求成功。我没有再用 jdb 对成功任务重复命中。
+清理状态
+调试等待、JDWP 转发和 jdb 进程都已清理，两台客户端正常运行。Android Studio 保持关闭，需要时请自行重新打开。
+
 
 
 编译samples/Server
