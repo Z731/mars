@@ -132,11 +132,27 @@ error: more than one device/emulator
 
 总结第三方库
 总结为md文档
-
-
+总结代码仓里所有第三方库
 总结代码仓里所有源码集成的第三方库
 给每个库加上官方链接
 给每个库加上官方github链接
 给每个库加上简介
+
+源码集成的核心第三方库包括：
+Boost：协程、上下文、线程、智能指针等 C++ 基础能力
+OpenSSL：TLS、证书及密码学能力
+Zstandard：高性能压缩与解压
+xxHash：Zstandard 使用的高速哈希
+micro-ecc：ECDH/ECDSA椭圆曲线实现
+RapidJSON：JSON 解析与生成
+TinyXML2：XML 解析
+zlib：Windows 平台 DEFLATE/zlib/gzip 实现
+Google Protocol Buffers：示例中的序列化协议
+GoogleTest：C++ 测试框架
+GoogleMock：C++ Mock 桥接
+WTL：Windows 示例的轻量 GUI 模板库
+完整列表和官方链接已更新至：third-party-libraries.md。
+
+
 
 
