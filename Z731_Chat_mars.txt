@@ -10,14 +10,33 @@
 
 
 
+
+
+编译
+
 编译samples/Mac
 
 
+
 编译samples/android
+
 编译samples/android/marsSampleChat
 修复
 部署到整机上调试
+
 编译samples/android/xlogSample
+部署到整机上调试
+
+
+
+
+
+总结
+
+总结samples/android/xlogSample
+总结为md文档
+
+总结samples/android/marsSampleChat
 
 
 
