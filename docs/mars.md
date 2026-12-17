@@ -92,9 +92,10 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
 设置 App / STN / SDT 回调
   -> Mars.init()
   -> 初始化 Mars 2 managers 和 PlatformComm
-  -> 设置客户端版本和服务器地址
+  -> 设置客户端版本
   -> Mars.onCreate()
   -> 创建 STN network core
+  -> 设置 Debug IP 和长短链服务器地址
   -> 确保长连接建立
   -> 通过 BaseEvent 通知前后台和网络变化
 ```
@@ -153,7 +154,7 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
   -> 聊天界面刷新
 ```
 
-示例使用 Nano Protocol Buffer 定义请求和响应，主要协议位于 `app/src/main/proto/`。
+示例保留 `NanoMarsTaskWrapper` 名称，但[应用构建配置](../samples/android/marsSampleChat/app/build.gradle)使用 Protobuf Lite 和 Java Lite 生成器。主要协议位于 [app/src/main/proto/](../samples/android/marsSampleChat/app/src/main/proto)。
 
 ## 配套服务端
 
@@ -171,12 +172,12 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
 Android 客户端
   -> 8081 TCP 长连接代理
   -> 8080 HTTP CGI
-  -> 业务逻辑和 SQLite
+  -> CGI 返回业务结果，代理按结果触发话题推送
   -> 8081 TCP 响应或主动推送
   -> Android 客户端
 ```
 
-真机调试时可使用以下命令，使手机上的本地地址通过 ADB 转发到开发机：
+上述为长链发信路径；列表可直接走 HTTP。代理会话使用内存 SQLite，不代表消息已持久化。真机调试时可使用以下命令，使手机上的本地地址通过 ADB 转发到开发机：
 
 ```sh
 adb -s <device_serial> reverse tcp:8080 tcp:8080

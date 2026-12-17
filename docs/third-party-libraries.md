@@ -2,6 +2,8 @@
 
 本文总结仓库中源码集成的第三方库，以及示例、测试和构建中使用的第三方依赖。
 
+按源码、构建声明与工具引用整理，不是对所有平台解析后的传递依赖锁定清单。源码存在不代表打入 APK；`androidTest` 依赖不属于生产运行时。各文件引用见[分卷索引](catalog/index.md)，跨工程调用见[技术评审](technical-review.md)。
+
 ## 源码集成的核心依赖
 
 | 第三方库 | 仓库位置 | 简介 | 官方主页 | GitHub |
@@ -29,7 +31,8 @@
 | [Android Support V4](https://developer.android.com/jetpack/androidx/releases/core) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 26.1.0 | 提供兼容库、Fragment、辅助类等基础支持能力。 | [AndroidX Core](https://developer.android.com/jetpack/androidx/releases/core) | [androidx/androidx](https://github.com/androidx/androidx) |
 | [Gson](https://github.com/google/gson) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 2.8.5 | 在 Java 对象与 JSON 之间进行序列化和反序列化。 | [gson.dev](https://github.com/google/gson) | [google/gson](https://github.com/google/gson) |
 | [Protocol Buffers Lite](https://protobuf.dev/) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 3.0.0 | Android 端精简版 Protobuf Runtime，用于生成的 Java 消息类型。 | [protobuf.dev](https://protobuf.dev/) | [protocolbuffers/protobuf](https://github.com/protocolbuffers/protobuf) |
-| [OkHttp](https://square.github.io/okhttp/) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle)、[`BenchMarkTest.java`](../samples/benchmark/BenchMarkTest.java) | 3.12.13 | 提供 Android 示例中的 HTTP 测试、连接池和请求执行能力。 | [square.github.io/okhttp](https://square.github.io/okhttp/) | [square/okhttp](https://github.com/square/okhttp) |
+| [OkHttp](https://square.github.io/okhttp/) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 3.12.13 | 仅用于设备端对照测试。 | [官网](https://square.github.io/okhttp/) | [源码](https://github.com/square/okhttp) |
+| OkHttp 旧接口 / Protobuf Nano | [原始基准](../samples/benchmark/BenchMarkTest.java) | OkHttp 2 系接口，具体版本未锁定 | 宿主需提供旧包，区别于聊天 app 的 Lite 和 OkHttp 3。 | [OkHttp](https://square.github.io/okhttp/) | [Nano](https://github.com/protocolbuffers/protobuf/tree/v3.0.0/javanano) |
 | [Android Test Runner](https://developer.android.com/training/testing/) | [`marsSampleChat/app/build.gradle`](../samples/android/marsSampleChat/app/build.gradle) | 0.5 | 提供 Android instrumentation 测试运行器及测试规则。 | [developer.android.com/training/testing](https://developer.android.com/training/testing/) | [android/android-test](https://github.com/android/android-test) |
 | [Espresso](https://developer.android.com/training/testing/espresso) | [`xlogSample/app/build.gradle`](../samples/android/xlogSample/app/build.gradle) | 2.2.2 | Android UI 自动化测试框架，用于界面交互、控件匹配和同步等待。 | [developer.android.com/training/testing/espresso](https://developer.android.com/training/testing/espresso) | [android/android-test](https://github.com/android/android-test) |
 | [JUnit](https://junit.org/) | [`xlogSample/app/build.gradle`](../samples/android/xlogSample/app/build.gradle) | 4.12 | 提供 Java/Android 本地单元测试 API 和运行基础。 | [junit.org](https://junit.org/) | [junit-team/junit4](https://github.com/junit-team/junit4) |
@@ -65,11 +68,23 @@
 | [Android Gradle Plugin](https://developer.android.com/build) | [`mars/build.gradle`](../mars/build.gradle) | 4.1.0 | 构建和打包 Android Library/Application，配置 Native 构建、AAR、资源和签名等流程。 | [developer.android.com/build](https://developer.android.com/build) | [AOSP 官方源码（非 GitHub）](https://android.googlesource.com/platform/tools/base/) |
 | [android-maven-publish](https://plugins.gradle.org/plugin/digital.wup.android-maven-publish) | [`mars/build.gradle`](../mars/build.gradle) | 3.6.2 | 配合 Gradle 发布 Android AAR/Maven 构件。 | [gradle/wup](https://plugins.gradle.org/plugin/digital.wup.android-maven-publish) | [wupdigital/android-maven-publish](https://github.com/wupdigital/android-maven-publish) |
 | [android-maven-gradle-plugin](https://plugins.gradle.org/plugin/com.github.dcendents.android-maven) | [`marsSampleChat/build.gradle`](../samples/android/marsSampleChat/build.gradle) | 2.1 | 为示例工程提供 Android Maven/发布相关 Gradle 配置。 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/com.github.dcendents.android-maven) | [dcendents/android-maven-gradle-plugin](https://github.com/dcendents/android-maven-gradle-plugin) |
-| [Protobuf Gradle Plugin](https://github.com/google/protobuf-gradle-plugin) | [`samples/android/marsSampleChat/build.gradle`](../samples/android/marsSampleChat/build.gradle)、[`samples/Server/server/build.gradle`](../samples/Server/server/build.gradle) | 0.7.3 | 从 `.proto` 文件调用 `protoc`，并将生成的 Java 或 Android Lite 源码接入 Gradle 构建。 | [protobuf.dev](https://protobuf.dev/) | [google/protobuf-gradle-plugin](https://github.com/google/protobuf-gradle-plugin) |
+| [Protobuf Gradle Plugin](https://github.com/google/protobuf-gradle-plugin) | [`samples/Server/server/build.gradle`](../samples/Server/server/build.gradle) | 0.7.3 | Server 子工程声明，区别于根工程 classpath。 | [protobuf.dev](https://protobuf.dev/) | [google/protobuf-gradle-plugin](https://github.com/google/protobuf-gradle-plugin) |
 | [Protobuf Gradle Plugin（Android 示例）](https://github.com/google/protobuf-gradle-plugin) | [`marsSampleChat/build.gradle`](../samples/android/marsSampleChat/build.gradle) | 0.8.8 | 为当前 Android 聊天示例生成并编译 Protobuf Lite 源码。 | [protobuf.dev](https://protobuf.dev/) | [google/protobuf-gradle-plugin](https://github.com/google/protobuf-gradle-plugin) |
 | [Protobuf Gradle Plugin（Server 示例）](https://github.com/google/protobuf-gradle-plugin) | [`Server/build.gradle`](../samples/Server/build.gradle) | 0.7.6 | 为旧版 Java/Android Server 示例生成 Protobuf Java 源码。 | [protobuf.dev](https://protobuf.dev/) | [google/protobuf-gradle-plugin](https://github.com/google/protobuf-gradle-plugin) |
 | [Eclipse Jetty](https://jetty.org/) | [`samples/Server/server/build.gradle`](../samples/Server/server/build.gradle) | Gradle 旧版 Jetty 插件 | 在开发环境中启动示例 HTTP/Web 服务，并提供上下文路径、端口和停止任务。 | [jetty.org](https://jetty.org/) | [jetty/jetty.project](https://github.com/jetty/jetty.project) |
 | [CMake](https://cmake.org/) | [`mars/CMakeLists.txt`](../mars/CMakeLists.txt) 等 | 无固定版本声明 | 管理跨平台 C/C++ 构建、子目录、依赖库和平台预处理选项。 | [cmake.org](https://cmake.org/) | [Kitware/CMake](https://github.com/Kitware/CMake) |
+
+## 工程补充与可选依赖
+
+|工程 / 引用点|库与官方或开源链接|用途与边界|
+|---|---|---|
+|[Xlog 解码脚本](../mars/xlog/crypt)|[pyelliptic](https://pypi.org/project/pyelliptic/)、[python-zstandard](https://github.com/indygreg/python-zstandard)|密钥与解码工具依赖，不是 Android Java 依赖；C 解码工具也带有 [micro-ecc 副本](../mars/xlog/crypt/decode_log_file_c_impl/micro-ecc-master)|
+|[Zstd 命令行](../mars/zstd/build/cmake/programs/CMakeLists.txt)|[XZ / liblzma](https://tukaani.org/xz/)、[LZ4](https://github.com/lz4/lz4)|可选编译开关，不代表 Mars 默认启用|
+|[Server](../samples/Server/server/build.gradle)|[Jersey Client](https://eclipse-ee4j.github.io/jersey/)、[SQLite](https://sqlite.org/)、[protoc](https://github.com/protocolbuffers/protobuf)|Client 2.14 有测试声明；SQLite JDBC 打开内存数据库；protoc 2.6.1|
+|[聊天 app](../samples/android/marsSampleChat/app/build.gradle)|[protoc / Java Lite](https://github.com/protocolbuffers/protobuf)、[Android Test Rules](https://github.com/android/android-test)|编译器与 Lite 生成器 3.0.0；设备端测试规则 0.5|
+|[Mac Proto](../samples/Mac/Proto) / [iOS Proto](../samples/iOS/iOSDemo/Proto)|[Protocol Buffers](https://protobuf.dev/)、[Objective-C 实现参考](https://github.com/alexeyxo/protobuf-objc)|仓库包含协议和本地运行时代码；实现参考不代表已核实具体上游提交|
+|[构建脚本](../mars) / [Server 根配置](../samples/Server/build.gradle)|[Gradle](https://gradle.org/)、[Android Gradle Plugin](https://developer.android.com/build)、[NDK](https://developer.android.com/ndk)、[Python](https://www.python.org/)|独立 wrapper 与工具链；Server 根工程另声明 AGP 2.1.2|
+|[检查工具](../mars/lint)|[AStyle](https://astyle.sourceforge.net/)、[Cppcheck](https://cppcheck.sourceforge.io/)、[cpplint](https://github.com/cpplint/cpplint)、[ClangFormat](https://clang.llvm.org/docs/ClangFormat.html)|开发工具、配置或说明资料，非运行时链接库|
 
 ## 说明
 
