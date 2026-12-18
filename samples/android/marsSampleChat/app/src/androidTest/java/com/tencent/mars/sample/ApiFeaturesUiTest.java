@@ -40,6 +40,8 @@ public class ApiFeaturesUiTest {
     // The sample server can be slow on a busy machine, so network results get a long timeout.
     private static final long NET_WAIT = 90000;
     private static final int SEND_ATTEMPTS = 3;
+    private static final String TEST_USER = "uitest";
+    private static final String TEST_PASSWORD = "uitest-pw";
 
     private UiDevice device;
 
@@ -54,8 +56,21 @@ public class ApiFeaturesUiTest {
         context.startActivity(intent);
         device.wait(Until.hasObject(By.pkg(PKG).depth(0)), SHORT_WAIT);
 
+        // Login is mandatory, so a cold start opens on the login page (first login registers). The
+        // token lives in the app process, so a restart inside a still-running process skips it.
+        long deadline = System.currentTimeMillis() + SHORT_WAIT;
+        while (!device.hasObject(res("login_user")) && !device.hasObject(By.text("确定"))
+                && System.currentTimeMillis() < deadline) {
+            device.waitForIdle(300);
+        }
+        if (device.hasObject(res("login_user"))) {
+            waitFor(res("login_user"), SHORT_WAIT).setText(TEST_USER);
+            waitFor(res("login_password"), SHORT_WAIT).setText(TEST_PASSWORD);
+            click(res("login_submit"));
+        }
+
         // The conversation page greets with a notice dialog on every start.
-        UiObject2 ok = device.wait(Until.findObject(By.text("确定")), SHORT_WAIT);
+        UiObject2 ok = device.wait(Until.findObject(By.text("确定")), NET_WAIT);
         if (ok != null) {
             ok.click();
         }
@@ -177,15 +192,25 @@ public class ApiFeaturesUiTest {
     }
 
     @Test
-    public void subscription_requiresLogin() {
+    public void login_isRequiredBeforeUsingTheApp() {
         openMenuItem("登录 Auth");
         click(res("login_logout"));
-        backToTopicList();
 
-        openMenuItem("话题订阅");
-        waitFor(resWithText("sub_banner", "未登录"), SHORT_WAIT);
-        waitFor(By.text("STN Discuss"), NET_WAIT).click();
-        waitFor(resWithText("sub_status", "请先登录"), SHORT_WAIT);
+        // Back from the optional login page returns to the app, which demands a login again.
+        // The first Back may only close the soft keyboard.
+        for (int i = 0; i < 3 && !device.hasObject(By.text("请先登录")); i++) {
+            device.pressBack();
+            device.waitForIdle(1000);
+        }
+        waitFor(By.text("请先登录"), SHORT_WAIT);
+        waitFor(res("login_user"), SHORT_WAIT);
+
+        // Back from the mandatory login page leaves the app instead of exposing it.
+        for (int i = 0; i < 3 && device.hasObject(By.pkg(PKG).depth(0)); i++) {
+            device.pressBack();
+            device.waitForIdle(1000);
+        }
+        assertTrue(device.wait(Until.gone(By.pkg(PKG).depth(0)), SHORT_WAIT));
     }
 
     @Test

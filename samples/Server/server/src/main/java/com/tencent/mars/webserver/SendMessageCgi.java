@@ -14,6 +14,7 @@
 
 package com.tencent.mars.webserver;
 
+import com.tencent.mars.logicserver.AuthService;
 import com.tencent.mars.sample.chat.proto.Chat;
 import com.tencent.mars.utils.LogUtils;
 
@@ -47,6 +48,10 @@ public class SendMessageCgi {
 
             int retCode = Chat.SendMessageResponse.Error.ERR_OK_VALUE;
             String errMsg = "congratulations, " + request.getFrom();
+            if (AuthService.getInstance().userOf(request.getAccessToken()) == null) {
+                retCode = Chat.SendMessageResponse.Error.ERR_AUTH_VALUE;
+                errMsg = "login required";
+            }
             final Chat.SendMessageResponse response = Chat.SendMessageResponse.newBuilder()
                     .setErrCode(retCode)
                     .setErrMsg(errMsg)

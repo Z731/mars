@@ -33,11 +33,13 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.tencent.mars.sample.R;
 import com.tencent.mars.sample.SampleApplicaton;
 import com.tencent.mars.sample.core.ActivityEvent;
 import com.tencent.mars.sample.core.ActivityEventConnection;
+import com.tencent.mars.sample.core.AuthManager;
 import com.tencent.mars.sample.wrapper.remote.MarsServiceProxy;
 
 import java.util.Observable;
@@ -236,6 +238,18 @@ public class ChatActivity extends AppCompatActivity implements Observer {
                         entity.setStatus(ChatMsgEntity.STATUS_DELIVERED);
                         entity.setCostMs(SystemClock.elapsedRealtime() - sendTime);
                         ChatDataCore.getInstance().saveStatus(entity);
+                    }
+
+                }).onAuthError(new Runnable() {
+
+                    @Override
+                    public void run() {
+                        entity.setStatus(ChatMsgEntity.STATUS_FAILED);
+                        ChatDataCore.getInstance().saveStatus(entity);
+                        // The list page sends the user to the login page when it comes back.
+                        AuthManager.logout();
+                        Toast.makeText(ChatActivity.this, "登录已失效，请重新登录", Toast.LENGTH_LONG).show();
+                        finish();
                     }
 
                 }).onError(new Runnable() {

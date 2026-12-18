@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.tencent.mars.sample.R;
 import com.tencent.mars.sample.core.AuthManager;
@@ -83,15 +84,20 @@ public class SubscriptionActivity extends AppCompatActivity {
             @Override
             public void onPreEncode(Main.ConversationListRequest.Builder req) {
                 req.setType(Main.ConversationListRequest.FilterType.ALL_VALUE);
-                req.setAccessToken("");
+                req.setAccessToken(AuthManager.isLoggedIn() ? AuthManager.token() : "");
             }
 
             @Override
             public void onPostDecode(Main.ConversationListResponse.Builder resp) {
             }
 
+            private boolean isAuthRejected() {
+                return response.hasErrCode() && response.getErrCode() == -2;
+            }
+
             @Override
             public void onTaskEnd(final int errType, final int errCode) {
+                final boolean authRejected = isAuthRejected();
                 final List<Main.Conversation> topics = new ArrayList<>(response.getListList());
                 runOnUiThread(new Runnable() {
                     @Override
@@ -99,7 +105,12 @@ public class SubscriptionActivity extends AppCompatActivity {
                         if (destroyed) {
                             return;
                         }
-                        if (errType == 0 && errCode == 0) {
+                        if (authRejected) {
+                            // The list page sends the user to the login page when it comes back.
+                            AuthManager.logout();
+                            Toast.makeText(SubscriptionActivity.this, "登录已失效，请重新登录", Toast.LENGTH_LONG).show();
+                            finish();
+                        } else if (errType == 0 && errCode == 0) {
                             showTopics(topics);
                             statusView.setText("共 " + topics.size() + " 个话题");
                         } else {

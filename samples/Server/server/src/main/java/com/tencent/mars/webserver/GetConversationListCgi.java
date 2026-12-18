@@ -14,6 +14,7 @@
 
 package com.tencent.mars.webserver;
 
+import com.tencent.mars.logicserver.AuthService;
 import com.tencent.mars.logicserver.TopicCatalog;
 import com.tencent.mars.sample.proto.Main;
 import com.tencent.mars.utils.LogUtils;
@@ -24,6 +25,7 @@ import org.apache.log4j.PropertyConfigurator;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Properties;
@@ -66,11 +68,13 @@ public class GetConversationListCgi {
         try {
             final Main.ConversationListRequest request = Main.ConversationListRequest.parseFrom(is);
 
-            logger.info(LogUtils.format("request from access_token=%s, type=%d", request.getAccessToken(), request.getType()));
+            String user = AuthService.getInstance().userOf(request.getAccessToken());
+            logger.info(LogUtils.format("request from user=%s, type=%d", user, request.getType()));
 
             // Unknown filter values yield an empty list, which is a valid answer.
             List<Main.Conversation> conversationList = new LinkedList<Main.Conversation>();
-            for (TopicCatalog.Topic topic : TopicCatalog.forFilter(request.getType())) {
+            for (TopicCatalog.Topic topic : user == null
+                    ? Collections.<TopicCatalog.Topic>emptyList() : TopicCatalog.forFilter(request.getType())) {
                 conversationList.add(Main.Conversation.newBuilder()
                         .setName(topic.name)
                         .setTopic(topic.id)
@@ -79,7 +83,9 @@ public class GetConversationListCgi {
             }
 
             final Main.ConversationListResponse response = Main.ConversationListResponse.newBuilder()
-                    .addAllList(conversationList).build();
+                    .addAllList(conversationList)
+                    .setErrCode(user == null ? -2 : 0)
+                    .build();
 
             final StreamingOutput stream = new StreamingOutput() {
                 public void write(OutputStream os) throws IOException {

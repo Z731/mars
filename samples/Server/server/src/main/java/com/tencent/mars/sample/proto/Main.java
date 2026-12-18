@@ -3046,6 +3046,23 @@ public final class Main {
      */
     com.tencent.mars.sample.proto.Main.ConversationOrBuilder getListOrBuilder(
         int index);
+
+    /**
+     * <code>optional int32 err_code = 2;</code>
+     *
+     * <pre>
+     * 0 on success, -2 when the access token is missing or unknown
+     * </pre>
+     */
+    boolean hasErrCode();
+    /**
+     * <code>optional int32 err_code = 2;</code>
+     *
+     * <pre>
+     * 0 on success, -2 when the access token is missing or unknown
+     * </pre>
+     */
+    int getErrCode();
   }
   /**
    * Protobuf type {@code com.tencent.mars.sample.proto.ConversationListResponse}
@@ -3107,6 +3124,11 @@ public final class Main {
               list_.add(input.readMessage(com.tencent.mars.sample.proto.Main.Conversation.PARSER, extensionRegistry));
               break;
             }
+            case 16: {
+              bitField0_ |= 0x00000001;
+              errCode_ = input.readInt32();
+              break;
+            }
           }
         }
       } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -3149,6 +3171,7 @@ public final class Main {
       return PARSER;
     }
 
+    private int bitField0_;
     public static final int LIST_FIELD_NUMBER = 1;
     private java.util.List<com.tencent.mars.sample.proto.Main.Conversation> list_;
     /**
@@ -3184,8 +3207,32 @@ public final class Main {
       return list_.get(index);
     }
 
+    public static final int ERR_CODE_FIELD_NUMBER = 2;
+    private int errCode_;
+    /**
+     * <code>optional int32 err_code = 2;</code>
+     *
+     * <pre>
+     * 0 on success, -2 when the access token is missing or unknown
+     * </pre>
+     */
+    public boolean hasErrCode() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>optional int32 err_code = 2;</code>
+     *
+     * <pre>
+     * 0 on success, -2 when the access token is missing or unknown
+     * </pre>
+     */
+    public int getErrCode() {
+      return errCode_;
+    }
+
     private void initFields() {
       list_ = java.util.Collections.emptyList();
+      errCode_ = 0;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
@@ -3209,6 +3256,9 @@ public final class Main {
       for (int i = 0; i < list_.size(); i++) {
         output.writeMessage(1, list_.get(i));
       }
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        output.writeInt32(2, errCode_);
+      }
       getUnknownFields().writeTo(output);
     }
 
@@ -3221,6 +3271,10 @@ public final class Main {
       for (int i = 0; i < list_.size(); i++) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(1, list_.get(i));
+      }
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(2, errCode_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -3346,6 +3400,8 @@ public final class Main {
         } else {
           listBuilder_.clear();
         }
+        errCode_ = 0;
+        bitField0_ = (bitField0_ & ~0x00000002);
         return this;
       }
 
@@ -3373,6 +3429,7 @@ public final class Main {
       public com.tencent.mars.sample.proto.Main.ConversationListResponse buildPartial() {
         com.tencent.mars.sample.proto.Main.ConversationListResponse result = new com.tencent.mars.sample.proto.Main.ConversationListResponse(this);
         int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
         if (listBuilder_ == null) {
           if (((bitField0_ & 0x00000001) == 0x00000001)) {
             list_ = java.util.Collections.unmodifiableList(list_);
@@ -3382,6 +3439,11 @@ public final class Main {
         } else {
           result.list_ = listBuilder_.build();
         }
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.errCode_ = errCode_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -3422,6 +3484,9 @@ public final class Main {
               listBuilder_.addAllMessages(other.list_);
             }
           }
+        }
+        if (other.hasErrCode()) {
+          setErrCode(other.getErrCode());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         return this;
@@ -3696,6 +3761,54 @@ public final class Main {
         return listBuilder_;
       }
 
+      private int errCode_ ;
+      /**
+       * <code>optional int32 err_code = 2;</code>
+       *
+       * <pre>
+       * 0 on success, -2 when the access token is missing or unknown
+       * </pre>
+       */
+      public boolean hasErrCode() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>optional int32 err_code = 2;</code>
+       *
+       * <pre>
+       * 0 on success, -2 when the access token is missing or unknown
+       * </pre>
+       */
+      public int getErrCode() {
+        return errCode_;
+      }
+      /**
+       * <code>optional int32 err_code = 2;</code>
+       *
+       * <pre>
+       * 0 on success, -2 when the access token is missing or unknown
+       * </pre>
+       */
+      public Builder setErrCode(int value) {
+        bitField0_ |= 0x00000002;
+        errCode_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional int32 err_code = 2;</code>
+       *
+       * <pre>
+       * 0 on success, -2 when the access token is missing or unknown
+       * </pre>
+       */
+      public Builder clearErrCode() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        errCode_ = 0;
+        onChanged();
+        return this;
+      }
+
       // @@protoc_insertion_point(builder_scope:com.tencent.mars.sample.proto.ConversationListResponse)
     }
 
@@ -3750,14 +3863,15 @@ public final class Main {
       "(\t\"\204\001\n\027ConversationListRequest\022\024\n\014access" +
       "_token\030\001 \002(\t\022\014\n\004type\030\002 \002(\005\"E\n\nFilterType" +
       "\022\013\n\007DEFAULT\020\000\022\007\n\003ALL\020\001\022\013\n\007NEAR_BY\020\002\022\013\n\007F" +
-      "RIENDS\020\003\022\007\n\003HOT\020\004\"U\n\030ConversationListRes",
+      "RIENDS\020\003\022\007\n\003HOT\020\004\"g\n\030ConversationListRes",
       "ponse\0229\n\004list\030\001 \003(\0132+.com.tencent.mars.s" +
-      "ample.proto.Conversation*\321\001\n\005CmdID\022\033\n\016CM" +
-      "D_ID_INVALID\020\377\377\377\377\377\377\377\377\377\001\022\022\n\016CMD_ID_UNKNOW" +
-      "N\020\000\022\020\n\014CMD_ID_HELLO\020\001\022\017\n\013CMD_ID_AUTH\020\002\022\027" +
-      "\n\023CMD_ID_SEND_MESSAGE\020\003\022\034\n\030CMD_ID_CONVER" +
-      "SATION_LIST\020\004\022\024\n\020CMD_ID_JOINTOPIC\020\005\022\024\n\020C" +
-      "MD_ID_LEFTTOPIC\020\007\022\021\n\rCMD_ID_HELLO2\020\010"
+      "ample.proto.Conversation\022\020\n\010err_code\030\002 \001" +
+      "(\005*\321\001\n\005CmdID\022\033\n\016CMD_ID_INVALID\020\377\377\377\377\377\377\377\377\377" +
+      "\001\022\022\n\016CMD_ID_UNKNOWN\020\000\022\020\n\014CMD_ID_HELLO\020\001\022" +
+      "\017\n\013CMD_ID_AUTH\020\002\022\027\n\023CMD_ID_SEND_MESSAGE\020" +
+      "\003\022\034\n\030CMD_ID_CONVERSATION_LIST\020\004\022\024\n\020CMD_I" +
+      "D_JOINTOPIC\020\005\022\024\n\020CMD_ID_LEFTTOPIC\020\007\022\021\n\rC" +
+      "MD_ID_HELLO2\020\010"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -3800,7 +3914,7 @@ public final class Main {
     internal_static_com_tencent_mars_sample_proto_ConversationListResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_tencent_mars_sample_proto_ConversationListResponse_descriptor,
-        new java.lang.String[] { "List", });
+        new java.lang.String[] { "List", "ErrCode", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

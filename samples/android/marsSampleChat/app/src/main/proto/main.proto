@@ -48,4 +48,6 @@ message ConversationListRequest {
 
 message ConversationListResponse {
     repeated Conversation list = 1;
+    // 0 on success, -2 when the access token is missing or unknown
+    optional int32 err_code = 2;
 }

@@ -1354,6 +1354,10 @@ public final class Chat {
        * <code>ERR_SYS = -1;</code>
        */
       ERR_SYS(1, -1),
+      /**
+       * <code>ERR_AUTH = -2;</code>
+       */
+      ERR_AUTH(2, -2),
       ;
 
       /**
@@ -1364,6 +1368,10 @@ public final class Chat {
        * <code>ERR_SYS = -1;</code>
        */
       public static final int ERR_SYS_VALUE = -1;
+      /**
+       * <code>ERR_AUTH = -2;</code>
+       */
+      public static final int ERR_AUTH_VALUE = -2;
 
 
       public final int getNumber() { return value; }
@@ -1372,6 +1380,7 @@ public final class Chat {
         switch (value) {
           case 0: return ERR_OK;
           case -1: return ERR_SYS;
+          case -2: return ERR_AUTH;
           default: return null;
         }
       }
@@ -2321,11 +2330,11 @@ public final class Chat {
       "\n\nchat.proto\022\"com.tencent.mars.sample.ch" +
       "at.proto\"a\n\022SendMessageRequest\022\024\n\014access" +
       "_token\030\001 \002(\t\022\014\n\004from\030\002 \002(\t\022\n\n\002to\030\003 \002(\t\022\014" +
-      "\n\004text\030\004 \002(\t\022\r\n\005topic\030\005 \002(\t\"\216\001\n\023SendMess" +
+      "\n\004text\030\004 \002(\t\022\r\n\005topic\030\005 \002(\t\"\245\001\n\023SendMess" +
       "ageResponse\022\020\n\010err_code\030\001 \002(\005\022\017\n\007err_msg" +
       "\030\002 \002(\t\022\014\n\004from\030\003 \002(\t\022\014\n\004text\030\004 \002(\t\022\r\n\005to" +
-      "pic\030\005 \002(\t\")\n\005Error\022\n\n\006ERR_OK\020\000\022\024\n\007ERR_SY" +
-      "S\020\377\377\377\377\377\377\377\377\377\001"
+      "pic\030\005 \002(\t\"@\n\005Error\022\n\n\006ERR_OK\020\000\022\024\n\007ERR_SY" +
+      "S\020\377\377\377\377\377\377\377\377\377\001\022\025\n\010ERR_AUTH\020\376\377\377\377\377\377\377\377\377\001"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {

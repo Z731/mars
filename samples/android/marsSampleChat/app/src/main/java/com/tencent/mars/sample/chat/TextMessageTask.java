@@ -42,6 +42,7 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
 
     private Runnable onOK = null;
     private Runnable onError = null;
+    private Runnable onAuthError = null;
 
     private Handler uiHandler = new Handler(Looper.getMainLooper());
 
@@ -50,8 +51,8 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
 
         // TODO: Better not holding vm
 
-        // The server does not enforce the token here, so chatting also works without logging in.
-        request.setAccessToken(AuthManager.isLoggedIn() ? AuthManager.token() : "test_token");
+        // The server rejects messages without a valid login token (ERR_AUTH).
+        request.setAccessToken(AuthManager.isLoggedIn() ? AuthManager.token() : "");
         request.setFrom(SampleApplicaton.accountInfo.userName);
         request.setTo("all");
         request.setText(text);
@@ -69,6 +70,9 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
         if (response.getErrCode() == Chat.SendMessageResponse.Error.ERR_OK_VALUE) {
             callback = onOK;
 
+        } else if (response.getErrCode() == Chat.SendMessageResponse.Error.ERR_AUTH_VALUE && onAuthError != null) {
+            callback = onAuthError;
+
         } else {
             callback = onError;
         }
@@ -85,6 +89,12 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
 
     public TextMessageTask onOK(Runnable onOK) {
         this.onOK = onOK;
+        return this;
+    }
+
+    /** Called instead of onError when the server says the login token is missing or no longer valid. */
+    public TextMessageTask onAuthError(Runnable onAuthError) {
+        this.onAuthError = onAuthError;
         return this;
     }
 

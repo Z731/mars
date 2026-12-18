@@ -15,6 +15,7 @@ message SendMessageResponse {
     enum Error {
         ERR_OK = 0;
         ERR_SYS = -1;
+        ERR_AUTH = -2;
     }
 
     required int32 err_code = 1;

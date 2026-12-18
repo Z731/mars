@@ -42,6 +42,7 @@ import com.tencent.mars.sample.api.HelloActivity;
 import com.tencent.mars.sample.api.LoginActivity;
 import com.tencent.mars.sample.api.SubscriptionActivity;
 import com.tencent.mars.sample.chat.ChatActivity;
+import com.tencent.mars.sample.core.AuthManager;
 import com.tencent.mars.sample.core.MainService;
 import com.tencent.mars.sample.proto.Main;
 import com.tencent.mars.sample.statistic.ReportDisplayActivity;
@@ -78,6 +79,8 @@ public class ConversationActivity extends AppCompatActivity {
 
     private static final int HTTP_NO_CONTENT = 204;
 
+    private static final int ERR_AUTH = -2;
+
     private static final String[] FILTER_NAMES = {
             "默认 DEFAULT", "全部 ALL", "附近 NEAR_BY", "好友 FRIENDS", "热门 HOT"
     };
@@ -101,6 +104,9 @@ public class ConversationActivity extends AppCompatActivity {
     TextView conversationInfo;
 
     private ConversationListAdapter conversationListAdapter;
+
+    // The topic list is only requested once the user is logged in; a new login reloads it.
+    private boolean topicsLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -155,16 +161,15 @@ public class ConversationActivity extends AppCompatActivity {
         MarsServiceProxy.setOnPushMessageListener(BaseConstants.PUSHMSG_CMDID, mainService);
         MarsServiceProxy.setOnPushMessageListener(BaseConstants.SDTRESULT_CMDID, mainService);
 
-        initTopics();
-
         TextView tv = new TextView(this);
         tv.setText(
                 "\n   请注意：\n\n"
-                        + "   1. 消息在服务器和客户端均不做存储\n\n"
-                        + "   2. 服务器仅将消息推送给与其保持长连接的客户端\n\n"
+                        + "   1. 必须先登录才能使用，登录令牌失效时需要重新登录\n\n"
+                        + "   2. 消息在服务器不做存储，仅在本机保存聊天记录\n\n"
+                        + "   3. 服务器仅将消息推送给与其保持长连接的客户端\n\n"
                         + "      * 当前长连接不可用时您将无法收到消息推送\n\n"
                         + "      * Mars Sample未运行时也将无法收到消息推送\n\n"
-                        + "   3. 消息使用服务器处理时间排序，并非消息本身的时序"
+                        + "   4. 消息使用服务器处理时间排序，并非消息本身的时序"
         );
         new AlertDialog.Builder(this)
                 .setTitle("Mars Sample是一个快速聊天工具")
@@ -181,10 +186,22 @@ public class ConversationActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         MarsServiceProxy.inst.setForeground(true);
+
+        if (!AuthManager.isLoggedIn()) {
+            requireLogin();
+        } else if (!topicsLoaded) {
+            topicsLoaded = true;
+            updateConversationTopics();
+        }
     }
 
-    private void initTopics() {
-        updateConversationTopics();
+    /** Everything in the app needs a login, so send the user to the login page first. */
+    private void requireLogin() {
+        topicsLoaded = false;
+        conversationListAdapter.list.clear();
+        conversationListAdapter.notifyDataSetChanged();
+        conversationInfo.setText("请先登录");
+        startActivity(new Intent(this, LoginActivity.class).putExtra(LoginActivity.EXTRA_REQUIRED, true));
     }
 
     @Override
@@ -283,7 +300,7 @@ public class ConversationActivity extends AppCompatActivity {
             @Override
             public void onPreEncode(Main.ConversationListRequest.Builder req) {
                 req.setType(conversationFilterType);
-                req.setAccessToken(""); // TODO:
+                req.setAccessToken(AuthManager.isLoggedIn() ? AuthManager.token() : "");
             }
 
             @Override
@@ -301,6 +318,15 @@ public class ConversationActivity extends AppCompatActivity {
                         final boolean requestOk = (errType == 0 && errCode == 0)
                                 || (errType == StnLogic.ectHttp && errCode == HTTP_NO_CONTENT);
                         final long cost = SystemClock.elapsedRealtime() - startTime;
+
+                        if (response != null && response.hasErrCode() && response.getErrCode() == ERR_AUTH) {
+                            // The server no longer knows our token (e.g. it restarted): log in again.
+                            progressBar.setVisibility(View.INVISIBLE);
+                            swipeRefreshLayout.setRefreshing(false);
+                            AuthManager.logout();
+                            requireLogin();
+                            return;
+                        }
 
                         if (response != null) {
                             for (Main.Conversation conv : response.getListList()) {

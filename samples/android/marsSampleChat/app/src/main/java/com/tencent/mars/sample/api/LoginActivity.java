@@ -18,6 +18,11 @@ import com.tencent.mars.sample.wrapper.remote.MarsServiceProxy;
  */
 public class LoginActivity extends AppCompatActivity {
 
+    /** Set when the app opened this page because login is mandatory: success returns to the app, Back leaves it. */
+    public static final String EXTRA_REQUIRED = "login_required";
+
+    private boolean required;
+
     private TextView statusView;
     private EditText userEdit;
     private EditText passwordEdit;
@@ -29,8 +34,9 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
-        setTitle("登录 Auth");
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        required = getIntent().getBooleanExtra(EXTRA_REQUIRED, false);
+        setTitle(required ? "请先登录" : "登录 Auth");
+        getSupportActionBar().setDisplayHomeAsUpEnabled(!required);
 
         statusView = (TextView) findViewById(R.id.login_status);
         userEdit = (EditText) findViewById(R.id.login_user);
@@ -90,6 +96,10 @@ public class LoginActivity extends AppCompatActivity {
                 sb.append(r.longLink ? "长连接" : "短连接").append("  耗时 ").append(r.costMs).append(" ms\n");
                 if (r.isSuccess()) {
                     AuthManager.onLogin(loginUser, r.token);
+                    if (required) {
+                        finish();
+                        return;
+                    }
                     sb.append(r.registered ? "登录成功（新注册）\n" : "登录成功\n");
                     sb.append("msg   = ").append(r.message);
                 } else if (r.networkOk()) {
@@ -104,6 +114,15 @@ public class LoginActivity extends AppCompatActivity {
                 renderStatus();
             }
         }).send();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (required && !AuthManager.isLoggedIn()) {
+            finishAffinity();
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override
