@@ -22,7 +22,6 @@ import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.text.Editable;
-import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -124,37 +123,6 @@ public class ChatActivity extends AppCompatActivity implements Observer {
 
             }
         });
-
-        if (!SampleApplicaton.hasSetUserName) {
-            final EditText editText = new EditText(this);
-            editText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(12)});
-            final AlertDialog d = new AlertDialog.Builder(this)
-                    .setTitle("首次进入话题请输入昵称")
-                    .setIcon(android.R.drawable.ic_dialog_info)
-                    .setView(editText)
-                    .setPositiveButton("确定", null).create();
-            d.setOnShowListener(new DialogInterface.OnShowListener() {
-                @Override
-                public void onShow(DialogInterface dialog) {
-                    Button b = d.getButton(AlertDialog.BUTTON_POSITIVE);
-                    b.setOnClickListener(new OnClickListener() {
-                        @Override
-                        public void onClick(View view) {
-                            String nick = editText.getText().toString();
-                            if (nick.length() > 0 && !nick.trim().equals("")) {
-                                SampleApplicaton.accountInfo.userName = nick.trim();
-                                SampleApplicaton.hasSetUserName = true;
-                            } else {
-                                return;
-                            }
-
-                            d.dismiss();
-                        }
-                    });
-                }
-            });
-            d.show();
-        }
     }
 
     @Override

@@ -35,6 +35,8 @@ public final class AuthManager {
     public static void onLogin(String userName, String accessToken) {
         user = userName;
         token = accessToken;
+        // Chat messages and the Hello pages use the login account as the user name.
+        SampleApplicaton.accountInfo.userName = userName;
         prefs().edit().putString(KEY_USER, userName).apply();
     }
 

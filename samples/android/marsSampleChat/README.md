@@ -67,7 +67,7 @@ SDK 的 `ICallBack` 保持原有接口；需要处理协议序列号的调用方
 6. 初始化 `MarsServiceProxy`。
 7. 注册 Activity 事件连接。
 
-首次进入聊天页面时，用户需要输入昵称，昵称会写入当前运行时的账号信息。
+进入聊天页面不再询问昵称：登录成功后，登录账号会自动写入当前运行时的账号信息，作为聊天发送者名称。
 
 ## Mars 服务配置
 
@@ -226,7 +226,7 @@ Mars 长连接
 
 [ChatMsgEntity.java](app/src/main/java/com/tencent/mars/sample/chat/ChatMsgEntity.java) 表示单条聊天记录：
 
-- `name`：发送者昵称。
+- `name`：发送者名称（登录账号）。
 - `date`：本地格式化时间。
 - `message`：消息文本。
 - `msgType`：区分自己发送的消息和接收到的消息。
@@ -267,5 +267,5 @@ Mars 长连接
 - Mars Sample 未运行时无法接收推送。
 - 推送采用服务器处理顺序，不以消息自身时间排序。
 - 示例中使用固定访问令牌 `test_token`，不包含完整认证体系。
-- `MarsServiceProxy.accountInfo` 通过匿名随机账号初始化，后续昵称只更新运行时账号对象。
+- `MarsServiceProxy.accountInfo` 通过匿名随机账号初始化，登录成功后只更新运行时账号对象的用户名。
 

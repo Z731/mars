@@ -44,7 +44,6 @@ public class SampleApplicaton extends Application {
     public static AppLogic.AccountInfo accountInfo = new AppLogic.AccountInfo(
             new Random(System.currentTimeMillis() / 1000).nextInt(), "anonymous");
 
-    public static volatile boolean hasSetUserName = false;
 
     private static class SampleMarsServiceProfile extends DebugMarsServiceProfile {
 

@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 import com.tencent.mars.sample.chat.ChatDataCore;
 import com.tencent.mars.sample.chat.ChatMsgEntity;
 import com.tencent.mars.sample.chat.ChatStore;
+import com.tencent.mars.sample.core.AuthManager;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -266,15 +267,8 @@ public class ApiFeaturesUiTest {
         waitForTopics();
         click(By.text("STN Discuss"));
 
-        // First entry into a topic asks for a nickname; its EditText has no resource id.
-        if (device.wait(Until.hasObject(By.text("首次进入话题请输入昵称")), SHORT_WAIT)) {
-            for (UiObject2 edit : device.findObjects(By.clazz("android.widget.EditText"))) {
-                if (edit.getResourceName() == null) {
-                    edit.setText("uitest");
-                }
-            }
-            click(By.text("确定"));
-        }
+        // No nickname prompt any more: the login account is the chat name.
+        assertFalse(device.wait(Until.hasObject(By.text("首次进入话题请输入昵称")), 1500));
 
         // Chat history is persisted, so start from an empty list to keep status positions stable.
         openMenuItem("清空聊天记录");
@@ -331,6 +325,7 @@ public class ApiFeaturesUiTest {
                 found = true;
                 assertEquals(ChatMsgEntity.STATUS_DELIVERED, e.getStatus());
                 assertFalse(e.getMsgType());
+                assertEquals(AuthManager.userName(), e.getName());
             }
         }
         assertTrue("sent message missing from the local database", found);
