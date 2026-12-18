@@ -39,6 +39,7 @@ import android.widget.TextView;
 import com.tencent.mars.sample.api.BigPacketActivity;
 import com.tencent.mars.sample.api.ConnectionActivity;
 import com.tencent.mars.sample.api.HelloActivity;
+import com.tencent.mars.sample.api.HistoryActivity;
 import com.tencent.mars.sample.api.LoginActivity;
 import com.tencent.mars.sample.api.SubscriptionActivity;
 import com.tencent.mars.sample.chat.ChatActivity;
@@ -262,6 +263,11 @@ public class ConversationActivity extends AppCompatActivity {
 
         if (id == R.id.action_subscription) {
             startActivity(new Intent(this, SubscriptionActivity.class));
+            return true;
+        }
+
+        if (id == R.id.action_history) {
+            startActivity(new Intent(this, HistoryActivity.class));
             return true;
         }
 

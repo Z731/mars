@@ -238,6 +238,43 @@ public class ApiFeaturesUiTest {
     }
 
     @Test
+    public void history_pageSyncsFromServerAndManagesBackup() {
+        openMenuItem("聊天记录同步");
+        waitFor(resWithText("hist_info", "本机消息数"), SHORT_WAIT);
+        waitFor(resWithText("hist_info", "已登录"), SHORT_WAIT);
+
+        click(res("hist_sync"));
+        waitFor(resWithText("hist_result", "同步完成"), NET_WAIT);
+
+        // Pulling everything twice must not duplicate anything: the second run adds nothing new.
+        click(res("hist_sync_full"));
+        waitFor(resWithText("hist_result", "同步完成"), NET_WAIT);
+        click(res("hist_sync_full"));
+        waitFor(resWithText("hist_result", "新增 0 条"), NET_WAIT);
+
+        // Backup needs storage access; phones that refuse it can only show the refusal.
+        if (device.hasObject(resWithText("hist_info", "已授予"))) {
+            click(res("hist_backup"));
+            waitFor(resWithText("hist_result", "备份完成"), SHORT_WAIT);
+            waitFor(resWithText("hist_info", "字节"), SHORT_WAIT);
+
+            click(res("hist_restore"));
+            // The result replaces the old text within milliseconds, so look the view up again each time.
+            String restored = "";
+            long deadline = System.currentTimeMillis() + SHORT_WAIT;
+            while (!restored.contains("恢复完成") && System.currentTimeMillis() < deadline) {
+                device.waitForIdle(300);
+                UiObject2 result = device.findObject(res("hist_result"));
+                restored = result == null || result.getText() == null ? "" : result.getText();
+            }
+            assertTrue("restore result: " + restored, restored.contains("恢复完成，新增 0 条"));
+        } else {
+            click(res("hist_backup"));
+            waitFor(resWithText("hist_result", "没有存储权限"), SHORT_WAIT);
+        }
+    }
+
+    @Test
     public void hello_shortLinkEchoesUserName() {
         openMenuItem("问候 Hello");
 

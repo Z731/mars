@@ -2,6 +2,7 @@ package com.tencent.mars.sample.chat;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 import com.tencent.mars.sample.SampleApplicaton;
 import com.tencent.mars.sample.api.HelloTask;
@@ -34,26 +35,86 @@ public final class ChatHistorySync {
         return SampleApplicaton.getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Starts a sync unless one is already running or nobody is logged in. */
+    /** Outcome of one sync run. */
+    public static class Result {
+        public boolean ok;
+        /** Set when the run did not start or stopped early. */
+        public String error;
+        public int pages;
+        public int pulled;
+        public int inserted;
+        public long costMs;
+        public long cursorBefore;
+        public long cursorAfter;
+    }
+
+    public interface Listener {
+        /** Called on a background thread. */
+        void onDone(Result result);
+    }
+
+    public static boolean isRunning() {
+        return RUNNING.get();
+    }
+
+    public static long savedCursor() {
+        return Math.max(prefs().getLong(KEY_CURSOR, 0), ChatDataCore.getInstance().getStore().maxServerId());
+    }
+
+    /** Starts a sync from the saved cursor unless one is already running or nobody is logged in. */
     public static void start() {
-        if (!AuthManager.isLoggedIn() || !RUNNING.compareAndSet(false, true)) {
+        start(false, null);
+    }
+
+    /**
+     * @param full true pulls everything again from id 0; messages already saved are skipped, so it only
+     *             fills gaps
+     */
+    public static void start(final boolean full, final Listener listener) {
+        if (!AuthManager.isLoggedIn()) {
+            finishEarly(listener, "未登录");
+            return;
+        }
+        if (!RUNNING.compareAndSet(false, true)) {
+            finishEarly(listener, "已有同步在进行");
             return;
         }
 
         new Thread(new Runnable() {
             @Override
             public void run() {
+                Result result = new Result();
+                result.cursorBefore = full ? 0 : savedCursor();
+                result.cursorAfter = result.cursorBefore;
                 try {
-                    pull(Math.max(prefs().getLong(KEY_CURSOR, 0), ChatDataCore.getInstance().getStore().maxServerId()));
+                    pull(result.cursorBefore, result, SystemClock.elapsedRealtime(), listener);
                 } catch (RuntimeException e) {
                     Log.e(TAG, "sync failed: %s", e.toString());
-                    RUNNING.set(false);
+                    result.error = e.toString();
+                    finish(result, SystemClock.elapsedRealtime(), listener);
                 }
             }
         }, "chat-history-sync").start();
     }
 
-    private static void pull(final long afterId) {
+    private static void finishEarly(Listener listener, String error) {
+        if (listener != null) {
+            Result r = new Result();
+            r.error = error;
+            listener.onDone(r);
+        }
+    }
+
+    private static void finish(Result result, long startTime, Listener listener) {
+        result.costMs = SystemClock.elapsedRealtime() - startTime;
+        result.ok = result.error == null;
+        RUNNING.set(false);
+        if (listener != null) {
+            listener.onDone(result);
+        }
+    }
+
+    private static void pull(final long afterId, final Result result, final long startTime, final Listener listener) {
         NanoMarsTaskWrapper<Chat.HistoryRequest.Builder, Chat.HistoryResponse.Builder> task =
                 new NanoMarsTaskWrapper<Chat.HistoryRequest.Builder, Chat.HistoryResponse.Builder>(
                         Chat.HistoryRequest.newBuilder(), Chat.HistoryResponse.newBuilder()) {
@@ -76,25 +137,41 @@ public final class ChatHistorySync {
                         boolean more = false;
 
                         if (errType == 0 && errCode == 0 && response != null && response.getErrCode() == 0) {
+                            result.pages++;
                             String me = AuthManager.userName();
+                            ChatStore store = ChatDataCore.getInstance().getStore();
                             for (Chat.HistoryMessage m : response.getListList()) {
                                 ChatMsgEntity entity = new ChatMsgEntity(m.getFrom(),
                                         ChatDataCore.formatTime(m.getTime()), m.getText(), !m.getFrom().equals(me));
                                 entity.setServerId(m.getId());
+                                result.pulled++;
+                                try {
+                                    // Merging here (not only in addReceived) tells us whether the message was new.
+                                    if (store.mergeSyncedAsync(m.getTopic(), entity).get()) {
+                                        result.inserted++;
+                                    }
+                                } catch (Exception e) {
+                                    result.error = "保存失败: " + e;
+                                    break;
+                                }
                                 ChatDataCore.getInstance().addReceived(m.getTopic(), entity);
                                 next = Math.max(next, m.getId());
                             }
+                            result.cursorAfter = Math.max(result.cursorAfter, next);
                             // Remembered separately so records the user cleared are not pulled again.
-                            prefs().edit().putLong(KEY_CURSOR, next).apply();
-                            more = response.getHasMore() && next > afterId;
+                            prefs().edit().putLong(KEY_CURSOR, Math.max(prefs().getLong(KEY_CURSOR, 0), next)).apply();
+                            more = result.error == null && response.getHasMore() && next > afterId;
+                        } else if (errType == 0 && errCode == 0 && response != null) {
+                            result.error = "服务端拒绝：登录已失效（err_code=" + response.getErrCode() + "）";
                         } else {
                             Log.w(TAG, "history pull stopped: errType=%d, errCode=%d", errType, errCode);
+                            result.error = "请求失败 errType=" + errType + ", errCode=" + errCode;
                         }
 
                         if (more) {
-                            pull(next);
+                            pull(next, result, startTime, listener);
                         } else {
-                            RUNNING.set(false);
+                            finish(result, startTime, listener);
                         }
                     }
                 };

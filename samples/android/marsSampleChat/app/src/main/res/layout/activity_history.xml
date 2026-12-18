@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="接口 /mars/history：按服务端消息 id 增量拉取聊天记录（仅短连接，需要先登录），登录后会自动同步一次。这里可以手动同步，也可以管理手机上的备份文件。"
+            android:textColor="@color/colorGray"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/hist_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:textColor="@color/colorBlack"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/hist_sync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="立即同步（拉取新消息）" />
+
+        <Button
+            android:id="@+id/hist_sync_full"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="从头重新拉取（补缺口，会找回已清空的记录）" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/hist_backup"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="立即备份" />
+
+            <Button
+                android:id="@+id/hist_restore"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="从备份恢复" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/hist_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:textColor="@color/colorBlack"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

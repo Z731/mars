@@ -183,6 +183,23 @@ public final class ChatBackup {
         }
     }
 
+    /**
+     * Merges the backup file into the database on the calling thread (not the main thread).
+     *
+     * @return the number of messages that were new to the database
+     */
+    public static int restoreNow() throws Exception {
+        File file = backupFile();
+        if (!file.exists()) {
+            throw new IOException("备份文件不存在: " + file);
+        }
+        int inserted = ChatDataCore.getInstance().getStore().importAllAsync(parse(readAll(file))).get();
+        if (inserted > 0) {
+            ChatDataCore.getInstance().reloadFromStore();
+        }
+        return inserted;
+    }
+
     /** Writes the backup right now on the calling thread. */
     public static void exportNow() throws Exception {
         write(backupFile(), toJson(ChatDataCore.getInstance().getStore().loadAll()));

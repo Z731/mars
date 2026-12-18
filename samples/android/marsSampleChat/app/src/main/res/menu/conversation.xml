@@ -32,6 +32,11 @@
         android:title="话题订阅"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_history"
+        android:orderInCategory="70"
+        android:title="聊天记录同步"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_settings"
         android:orderInCategory="100"
         android:title="@string/action_settings"

@@ -105,6 +105,7 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 | 长连接状态与推送 | 10001 / 10003 | “连接与推送”页：网络与长连接状态、推送计数和最近一条推送、长连接往返测试（5 次） | 菜单“连接与推送” |
 | `/mars/auth` | 2 | 登录页：未知用户首次登录即注册，之后必须同密码；可选短连接或长连接，显示令牌和耗时 | 菜单“登录 Auth” |
 | `/mars/jointopic`、`/mars/lefttopic` | 5、7 | 话题订阅页：对当前长连接订阅或退订话题，需先登录；退订状态保存在本机，重连后自动恢复 | 菜单“话题订阅” |
+| `/mars/history` | 无（仅短连接） | 聊天记录同步页：显示本机消息数、同步游标、存储权限和备份文件状态；可手动同步新消息、从头重新拉取（补缺口，不产生重复，但会找回已清空的记录）、立即备份、从备份恢复，并显示拉取条数、新增条数、页数和耗时 | 菜单“聊天记录同步” |
 
 说明：
 
@@ -124,7 +125,7 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 
 注意：服务端现在会保存聊天内容（之前是不保存），历史文件是明文；话题页的提示框已同步改写。
 
-- UI 自动化测试：`ApiFeaturesUiTest`（UI Automator）和 `ChatStoreTest`（本地存储）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
+- UI 自动化测试：`ApiFeaturesUiTest`（UI Automator）、`ChatStoreTest`（本地存储）和 `ChatBackupTest`（备份文件）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
 - 同时只有一个 App 在前台时测试才稳定；真机上其他应用抢占前台会打断自动化操作。
 
 ## 会话列表流程
