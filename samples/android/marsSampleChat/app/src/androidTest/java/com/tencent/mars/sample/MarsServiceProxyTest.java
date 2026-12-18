@@ -29,6 +29,8 @@ public class MarsServiceProxyTest {
 
     private static final String TAG = "MarsServiceProxyTest";
 
+    private static final long TASK_END_TIMEOUT_MS = 90 * 1000;
+
     @TaskProperty(
         host = "marsopen.cn",
         path = "/mars/sendmessage"
@@ -36,8 +38,9 @@ public class MarsServiceProxyTest {
     class TestJsonMarsTaskWrapper extends JsonMarsTaskWrapper {
 
         String text;
-        int errType = -1;
-        int errCode = -1;
+        // Written by a Binder thread and read by the test thread.
+        volatile int errType = -1;
+        volatile int errCode = -1;
 
         TestJsonMarsTaskWrapper(String text) {
             super(new JsonObject(), new JsonObject());
@@ -96,8 +99,12 @@ public class MarsServiceProxyTest {
         // Send task
         MarsServiceProxy.send(task);
 
-        // Wait. I guess 15 seconds should be enough for local network
-        TimeUnit.SECONDS.sleep(15);
+        // Wait until the task has really finished instead of assuming a fixed delay: a busy
+        // server or device can take much longer than the old 15 seconds.
+        long deadline = System.currentTimeMillis() + TASK_END_TIMEOUT_MS;
+        while (task.errType == -1 && System.currentTimeMillis() < deadline) {
+            TimeUnit.MILLISECONDS.sleep(200);
+        }
 
         // Then, cancel
         MarsServiceProxy.cancel(task);

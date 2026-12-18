@@ -1,0 +1,181 @@
+package com.tencent.mars.sample;
+
+import android.content.Context;
+import android.content.Intent;
+import android.support.test.InstrumentationRegistry;
+import android.support.test.filters.LargeTest;
+import android.support.test.runner.AndroidJUnit4;
+import android.support.test.uiautomator.By;
+import android.support.test.uiautomator.BySelector;
+import android.support.test.uiautomator.UiDevice;
+import android.support.test.uiautomator.UiObject2;
+import android.support.test.uiautomator.Until;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.util.regex.Pattern;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * UI tests for the features added for each server interface. They drive the real app with
+ * UI Automator and need the sample server (8080/8081) reachable, e.g. through adb reverse.
+ */
+@RunWith(AndroidJUnit4.class)
+@LargeTest
+public class ApiFeaturesUiTest {
+
+    private static final String PKG = "com.tencent.mars.sample";
+
+    private static final long SHORT_WAIT = 10000;
+    // The sample server can be slow on a busy machine, so network results get a long timeout.
+    private static final long NET_WAIT = 90000;
+    private static final int SEND_ATTEMPTS = 3;
+
+    private UiDevice device;
+
+    @Before
+    public void setUp() throws Exception {
+        device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+        device.pressHome();
+
+        Context context = InstrumentationRegistry.getTargetContext();
+        Intent intent = context.getPackageManager().getLaunchIntentForPackage(PKG);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        context.startActivity(intent);
+        device.wait(Until.hasObject(By.pkg(PKG).depth(0)), SHORT_WAIT);
+
+        // The conversation page greets with a notice dialog on every start.
+        UiObject2 ok = device.wait(Until.findObject(By.text("确定")), SHORT_WAIT);
+        if (ok != null) {
+            ok.click();
+        }
+    }
+
+    private static BySelector res(String id) {
+        return By.res(PKG, id);
+    }
+
+    // textContains() cannot match multi-line text because its regex's '.' skips line breaks.
+    private static BySelector resWithText(String id, String part) {
+        return By.res(PKG, id).text(Pattern.compile(".*" + Pattern.quote(part) + ".*", Pattern.DOTALL));
+    }
+
+    private UiObject2 waitFor(BySelector selector, long timeout) {
+        UiObject2 object = device.wait(Until.findObject(selector), timeout);
+        assertNotNull("not found within " + timeout + " ms: " + selector, object);
+        return object;
+    }
+
+    private void click(BySelector selector) {
+        waitFor(selector, SHORT_WAIT).click();
+    }
+
+    private void openMenuItem(String title) {
+        UiObject2 more = waitFor(By.desc(Pattern.compile("更多选项|More options")), SHORT_WAIT);
+        more.click();
+        click(By.text(title));
+    }
+
+    private void waitForTopics() {
+        waitFor(resWithText("conversation_info", "3 个话题"), NET_WAIT);
+    }
+
+    @Test
+    public void getConvList_defaultFilterShowsThreeTopics() {
+        waitForTopics();
+        waitFor(By.text("STN Discuss"), SHORT_WAIT);
+        waitFor(By.text("Xlog Discuss"), SHORT_WAIT);
+        waitFor(By.text("SDT Discuss"), SHORT_WAIT);
+    }
+
+    @Test
+    public void getConvList_nonDefaultFilterShowsNoTopicsInsteadOfFailure() {
+        waitForTopics();
+
+        openMenuItem("话题筛选");
+        click(By.text("全部 ALL"));
+
+        waitFor(resWithText("conversation_info", "暂无话题"), NET_WAIT);
+    }
+
+    @Test
+    public void hello_shortLinkEchoesUserName() {
+        openMenuItem("问候 Hello");
+
+        UiObject2 user = waitFor(res("hello_user"), SHORT_WAIT);
+        user.setText("uitest");
+        click(res("hello_send"));
+
+        waitFor(resWithText("hello_result", "congratulations, uitest"), NET_WAIT);
+    }
+
+    @Test
+    public void hello2_64KbPayloadReturnsExactSize() {
+        openMenuItem("大包传输 Hello2");
+
+        click(By.text("64KB"));
+        click(By.text("1"));
+        click(By.text("开始"));
+
+        UiObject2 stats = waitFor(resWithText("big_stats", "65536"), NET_WAIT);
+        waitFor(resWithText("big_stats", "成功率   100.0%"), SHORT_WAIT);
+        assertNotNull(stats);
+    }
+
+    @Test
+    public void connection_pageShowsStateAndPushCounter() {
+        openMenuItem("连接与推送");
+
+        waitFor(resWithText("conn_state", "长连接状态"), SHORT_WAIT);
+        waitFor(resWithText("conn_state", "收到推送"), SHORT_WAIT);
+        waitFor(res("conn_ping").enabled(true), SHORT_WAIT);
+    }
+
+    @Test
+    public void sendMessage_showsDeliveredStatus() {
+        waitForTopics();
+        click(By.text("STN Discuss"));
+
+        // First entry into a topic asks for a nickname; its EditText has no resource id.
+        if (device.wait(Until.hasObject(By.text("首次进入话题请输入昵称")), SHORT_WAIT)) {
+            for (UiObject2 edit : device.findObjects(By.clazz("android.widget.EditText"))) {
+                if (edit.getResourceName() == null) {
+                    edit.setText("uitest");
+                }
+            }
+            click(By.text("确定"));
+        }
+
+        // A busy sample server can answer after Mars' 12 s first-package timeout, which the app
+        // correctly reports as a failure. Retry a few times, but still require a delivered message.
+        boolean delivered = false;
+        for (int attempt = 1; attempt <= SEND_ATTEMPTS && !delivered; attempt++) {
+            UiObject2 input = waitFor(res("et_sendmessage"), SHORT_WAIT);
+            input.setText("ui-test-" + attempt + "-" + System.currentTimeMillis());
+            click(res("btn_send"));
+
+            // Statuses of earlier attempts stay on screen, so look at the newest one.
+            long deadline = System.currentTimeMillis() + NET_WAIT;
+            while (System.currentTimeMillis() < deadline) {
+                java.util.List<UiObject2> statuses = device.findObjects(By.res(PKG, "tv_status"));
+                if (statuses.size() >= attempt) {
+                    String text = statuses.get(attempt - 1).getText();
+                    if (text != null && text.contains("已送达")) {
+                        delivered = true;
+                        break;
+                    }
+                    if (text != null && text.contains("发送失败")) {
+                        break;
+                    }
+                }
+                device.waitForIdle(500);
+            }
+        }
+
+        assertTrue("message was not delivered in " + SEND_ATTEMPTS + " attempts", delivered);
+    }
+}

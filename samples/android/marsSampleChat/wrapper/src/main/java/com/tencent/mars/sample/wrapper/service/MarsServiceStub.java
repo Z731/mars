@@ -15,6 +15,8 @@
 package com.tencent.mars.sample.wrapper.service;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Bundle;
 import android.os.RemoteException;
 
@@ -176,12 +178,25 @@ public class MarsServiceStub extends MarsService.Stub implements StnLogic.ICallB
 
     @Override
     public void trafficData(int send, int recv) {
-        onPush(BaseConstants.FLOW_CMDID, 0, String.format("%d,%d", send, recv).getBytes(Charset.forName("UTF-8")));
+        // The app parses wifiRecv,wifiSend,mobileRecv,mobileSend.
+        boolean onWifi = false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkInfo info = cm == null ? null : cm.getActiveNetworkInfo();
+            onWifi = info != null && info.getType() == ConnectivityManager.TYPE_WIFI;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "query network type failed: %s", e);
+        }
+
+        String flow = onWifi
+                ? String.format("%d,%d,0,0", recv, send)
+                : String.format("0,0,%d,%d", recv, send);
+        onPush(BaseConstants.FLOW_CMDID, 0, flow.getBytes(Charset.forName("UTF-8")));
     }
 
     @Override
     public void reportConnectInfo(int status, int longlinkstatus) {
-
+        onPush(BaseConstants.CONNSTATUS_CMDID, 0, String.format("%d,%d", status, longlinkstatus).getBytes(Charset.forName("UTF-8")));
     }
 
     @Override

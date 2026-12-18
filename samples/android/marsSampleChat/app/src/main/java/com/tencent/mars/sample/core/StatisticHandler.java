@@ -53,7 +53,8 @@ public class StatisticHandler extends BusinessHandler {
                 }
                 return true;
                 case BaseConstants.CONNSTATUS_CMDID: {
-
+                    String[] status = new String(pushMessage.buffer, Charset.forName("UTF-8")).split(",");
+                    ConnectionState.get().onConnectStatus(Integer.parseInt(status[0]), Integer.parseInt(status[1]));
                 }
                 return true;
                 case BaseConstants.FLOW_CMDID: {

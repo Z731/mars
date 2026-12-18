@@ -102,12 +102,15 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 | `/mars/sendmessage` | 3 | 聊天发送，消息下方显示“发送中 / 已送达 · 耗时 / 发送失败” | 聊天页 |
 | `/mars/hello` | 1 | 问候：可选短连接或长连接，显示 retcode、errmsg 和耗时，保留最近 10 条记录 | 菜单“问候 Hello” |
 | `/mars/hello2` | 8 | 大包传输：普通 / 64KB / 128KB 响应，可选短连接或长连接，次数 1 / 10 / 50 / 100，显示成功率、平均和最小/最大耗时 | 菜单“大包传输 Hello2” |
+| 长连接状态与推送 | 10001 / 10003 | “连接与推送”页：网络与长连接状态、推送计数和最近一条推送、长连接往返测试（5 次） | 菜单“连接与推送” |
 
 说明：
 
 - 服务端对非 DEFAULT 的话题筛选返回 HTTP 204（没有话题），App 将其显示为“该筛选下暂无话题”，而不是失败。
 - 大包页发送文本 `64KB` 或 `128KB` 时，服务端返回对应大小的随机数据（65536 / 131072 字节）。
 - 新增代码位于 `app/src/main/java/com/tencent/mars/sample/api/`。
+- 推送由服务端下发给“其他”长连接客户端，发送者自己收不到，验证需要两台设备。
+- UI 自动化测试：`ApiFeaturesUiTest`（UI Automator，6 项）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
 - 同时只有一个 App 在前台时测试才稳定；真机上其他应用抢占前台会打断自动化操作。
 
 ## 会话列表流程

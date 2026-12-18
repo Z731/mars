@@ -37,6 +37,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.tencent.mars.sample.api.BigPacketActivity;
+import com.tencent.mars.sample.api.ConnectionActivity;
 import com.tencent.mars.sample.api.HelloActivity;
 import com.tencent.mars.sample.chat.ChatActivity;
 import com.tencent.mars.sample.core.MainService;
@@ -60,6 +61,16 @@ public class ConversationActivity extends AppCompatActivity {
     private static final String TAG = "Mars.Sample.ConversationActivity";
 
     private static final String CONVERSATION_HOST = "marsopen.cn"; // using preset ports
+
+    private static MainService sMainService;
+
+    // MainService owns a never-ending receiver thread, so it must not be created per Activity.
+    private static synchronized MainService getMainService() {
+        if (sMainService == null) {
+            sMainService = new MainService();
+        }
+        return sMainService;
+    }
 
     private int conversationFilterType = Main.ConversationListRequest.FilterType.DEFAULT_VALUE;
 
@@ -135,7 +146,7 @@ public class ConversationActivity extends AppCompatActivity {
             }
         });
 
-        final MainService mainService = new MainService();
+        final MainService mainService = getMainService();
         MarsServiceProxy.setOnPushMessageListener(BaseConstants.CGIHISTORY_CMDID, mainService);
         MarsServiceProxy.setOnPushMessageListener(BaseConstants.CONNSTATUS_CMDID, mainService);
         MarsServiceProxy.setOnPushMessageListener(BaseConstants.FLOW_CMDID, mainService);
@@ -206,6 +217,11 @@ public class ConversationActivity extends AppCompatActivity {
 
         if (id == R.id.action_bigpacket) {
             startActivity(new Intent(this, BigPacketActivity.class));
+            return true;
+        }
+
+        if (id == R.id.action_connection) {
+            startActivity(new Intent(this, ConnectionActivity.class));
             return true;
         }
 

@@ -38,6 +38,7 @@ public class MessageHandler extends BusinessHandler {
             case Constants.PUSHCMD: {
                 try {
                     Messagepush.MessagePush message = Messagepush.MessagePush.parseFrom(pushMessage.buffer);
+                    ConnectionState.get().onPush(message.getFrom(), message.getTopic(), message.getContent());
                     Intent intent = new Intent();
                     intent.setAction(Constants.PUSHACTION);
                     intent.putExtra("msgfrom", message.getFrom());
