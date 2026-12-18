@@ -25,6 +25,14 @@ public class ChatMsgEntity {
     private String message;//消息内容
     private boolean isComMeg = true;// 是否为收到的消息
 
+    public static final int STATUS_NONE = 0;// 收到的消息，没有发送状态
+    public static final int STATUS_SENDING = 1;
+    public static final int STATUS_DELIVERED = 2;
+    public static final int STATUS_FAILED = 3;
+
+    private int status = STATUS_NONE;// 发送消息的送达状态
+    private long costMs;// 从发送到收到服务端回执的耗时
+
     public String getName() {
         return name;
     }
@@ -55,6 +63,22 @@ public class ChatMsgEntity {
 
     public void setMsgType(boolean isComMsg) {
         isComMeg = isComMsg;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    public long getCostMs() {
+        return costMs;
+    }
+
+    public void setCostMs(long costMs) {
+        this.costMs = costMs;
     }
 
     public ChatMsgEntity() {

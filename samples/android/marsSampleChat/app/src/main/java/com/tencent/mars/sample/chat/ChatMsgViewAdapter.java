@@ -101,6 +101,7 @@ public class ChatMsgViewAdapter extends BaseAdapter {
                 .findViewById(R.id.tv_username);
             viewHolder.tvContent = (TextView) convertView
                 .findViewById(R.id.tv_chatcontent);
+            viewHolder.tvStatus = (TextView) convertView.findViewById(R.id.tv_status);
             viewHolder.isComMsg = isComMsg;
 
             convertView.setTag(viewHolder);
@@ -110,13 +111,39 @@ public class ChatMsgViewAdapter extends BaseAdapter {
         viewHolder.tvSendTime.setText(entity.getDate());
         viewHolder.tvUserName.setText(entity.getName());
         viewHolder.tvContent.setText(entity.getMessage());
+        bindStatus(viewHolder.tvStatus, entity);
         return convertView;
+    }
+
+    private static void bindStatus(TextView tv, ChatMsgEntity entity) {
+        if (tv == null) {
+            return;
+        }
+
+        switch (entity.getStatus()) {
+            case ChatMsgEntity.STATUS_SENDING:
+                tv.setText("发送中…");
+                tv.setTextColor(0xFF818181);
+                break;
+            case ChatMsgEntity.STATUS_DELIVERED:
+                tv.setText("已送达 · " + entity.getCostMs() + " ms");
+                tv.setTextColor(0xFF2E7D32);
+                break;
+            case ChatMsgEntity.STATUS_FAILED:
+                tv.setText("发送失败");
+                tv.setTextColor(0xFFC62828);
+                break;
+            default:
+                tv.setText("");
+                break;
+        }
     }
 
     static class ViewHolder {
         public TextView tvSendTime;
         public TextView tvUserName;
         public TextView tvContent;
+        public TextView tvStatus;
         public boolean isComMsg = true;
     }
 

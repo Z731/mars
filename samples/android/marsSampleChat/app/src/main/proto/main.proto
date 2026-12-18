@@ -11,6 +11,7 @@ enum CmdID {
     CMD_ID_CONVERSATION_LIST = 4;
     CMD_ID_JOINTOPIC = 5;
     CMD_ID_LEFTTOPIC = 7;
+    CMD_ID_HELLO2 = 8;
 }
 
 message HelloRequest {

@@ -92,6 +92,24 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 | 短连接端口 | 工程配置的默认端口 |
 | Product ID | Mars 示例客户端产品标识 |
 
+## 接口与功能对应
+
+服务端每个接口在 App 中都有对应功能：
+
+| 接口 | CmdID | App 功能 | 入口 |
+| --- | --- | --- | --- |
+| `/mars/getconvlist` | 4 | 话题列表，支持 DEFAULT / ALL / NEAR_BY / FRIENDS / HOT 筛选，顶部显示筛选、话题数和耗时 | 话题页右上角菜单“话题筛选” |
+| `/mars/sendmessage` | 3 | 聊天发送，消息下方显示“发送中 / 已送达 · 耗时 / 发送失败” | 聊天页 |
+| `/mars/hello` | 1 | 问候：可选短连接或长连接，显示 retcode、errmsg 和耗时，保留最近 10 条记录 | 菜单“问候 Hello” |
+| `/mars/hello2` | 8 | 大包传输：普通 / 64KB / 128KB 响应，可选短连接或长连接，次数 1 / 10 / 50 / 100，显示成功率、平均和最小/最大耗时 | 菜单“大包传输 Hello2” |
+
+说明：
+
+- 服务端对非 DEFAULT 的话题筛选返回 HTTP 204（没有话题），App 将其显示为“该筛选下暂无话题”，而不是失败。
+- 大包页发送文本 `64KB` 或 `128KB` 时，服务端返回对应大小的随机数据（65536 / 131072 字节）。
+- 新增代码位于 `app/src/main/java/com/tencent/mars/sample/api/`。
+- 同时只有一个 App 在前台时测试才稳定；真机上其他应用抢占前台会打断自动化操作。
+
 ## 会话列表流程
 
 [ConversationActivity.java](app/src/main/java/com/tencent/mars/sample/ConversationActivity.java) 是应用入口。

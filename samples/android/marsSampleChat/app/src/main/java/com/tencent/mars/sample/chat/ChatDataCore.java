@@ -67,6 +67,11 @@ public class ChatDataCore extends Observable {
         return dataArrays.get(topic);
     }
 
+    public void notifyDataChanged() {
+        setChanged();
+        notifyObservers();
+    }
+
     public void addData(String topic, ChatMsgEntity entity) {
         getTopicDatas(topic).add(entity);
         setChanged();

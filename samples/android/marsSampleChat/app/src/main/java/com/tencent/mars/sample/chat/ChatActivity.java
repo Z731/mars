@@ -17,6 +17,7 @@ package com.tencent.mars.sample.chat;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
@@ -190,12 +191,14 @@ public class ChatActivity extends AppCompatActivity implements Observer {
 
         // Sending using local service proxy
 
-        ChatMsgEntity entity = new ChatMsgEntity();
+        final ChatMsgEntity entity = new ChatMsgEntity();
         entity.setName(SampleApplicaton.accountInfo.userName);
         entity.setDate(ChatDataCore.getDate());
         entity.setMessage(message);
         entity.setMsgType(false);
+        entity.setStatus(ChatMsgEntity.STATUS_SENDING);
         ChatDataCore.getInstance().addData(topicName, entity);
+        final long sendTime = SystemClock.elapsedRealtime();
 
         editTextContent.setText("");
 
@@ -204,13 +207,17 @@ public class ChatActivity extends AppCompatActivity implements Observer {
 
                     @Override
                     public void run() {
-
+                        entity.setStatus(ChatMsgEntity.STATUS_DELIVERED);
+                        entity.setCostMs(SystemClock.elapsedRealtime() - sendTime);
+                        ChatDataCore.getInstance().notifyDataChanged();
                     }
 
                 }).onError(new Runnable() {
 
                     @Override
                     public void run() {
+                        entity.setStatus(ChatMsgEntity.STATUS_FAILED);
+                        ChatDataCore.getInstance().notifyDataChanged();
                     }
 
                 }));

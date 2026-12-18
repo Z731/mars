@@ -15,9 +15,11 @@
 package com.tencent.mars.sample;
 
 import android.Manifest;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
@@ -34,6 +36,8 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.tencent.mars.sample.api.BigPacketActivity;
+import com.tencent.mars.sample.api.HelloActivity;
 import com.tencent.mars.sample.chat.ChatActivity;
 import com.tencent.mars.sample.core.MainService;
 import com.tencent.mars.sample.proto.Main;
@@ -42,6 +46,7 @@ import com.tencent.mars.sample.utils.Constants;
 import com.tencent.mars.sample.utils.print.BaseConstants;
 import com.tencent.mars.sample.wrapper.remote.MarsServiceProxy;
 import com.tencent.mars.sample.wrapper.remote.NanoMarsTaskWrapper;
+import com.tencent.mars.stn.StnLogic;
 import com.tencent.mars.xlog.Log;
 
 import java.util.LinkedList;
@@ -58,6 +63,12 @@ public class ConversationActivity extends AppCompatActivity {
 
     private int conversationFilterType = Main.ConversationListRequest.FilterType.DEFAULT_VALUE;
 
+    private static final int HTTP_NO_CONTENT = 204;
+
+    private static final String[] FILTER_NAMES = {
+            "默认 DEFAULT", "全部 ALL", "附近 NEAR_BY", "好友 FRIENDS", "热门 HOT"
+    };
+
     @BindView(R.id.conversation_list)
     RecyclerView conversationListView;
 
@@ -72,6 +83,9 @@ public class ConversationActivity extends AppCompatActivity {
 
     @BindView(R.id.main_page_refreshtext)
     TextView textView;
+
+    @BindView(R.id.conversation_info)
+    TextView conversationInfo;
 
     private ConversationListAdapter conversationListAdapter;
 
@@ -180,7 +194,36 @@ public class ConversationActivity extends AppCompatActivity {
             return true;
         }
 
+        if (id == R.id.action_filter) {
+            showFilterDialog();
+            return true;
+        }
+
+        if (id == R.id.action_hello) {
+            startActivity(new Intent(this, HelloActivity.class));
+            return true;
+        }
+
+        if (id == R.id.action_bigpacket) {
+            startActivity(new Intent(this, BigPacketActivity.class));
+            return true;
+        }
+
         return super.onOptionsItemSelected(item);
+    }
+
+    private void showFilterDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("话题筛选")
+                .setSingleChoiceItems(FILTER_NAMES, conversationFilterType, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                        conversationFilterType = which;
+                        updateConversationTopics();
+                    }
+                })
+                .show();
     }
 
     private NanoMarsTaskWrapper<Main.ConversationListRequest.Builder, Main.ConversationListResponse.Builder> taskGetConvList = null;
@@ -197,6 +240,10 @@ public class ConversationActivity extends AppCompatActivity {
         progressBar.setVisibility(View.VISIBLE);
 
         swipeRefreshLayout.setRefreshing(true);
+
+        final long startTime = SystemClock.elapsedRealtime();
+        final String filterName = FILTER_NAMES[conversationFilterType];
+        conversationInfo.setText("筛选：" + filterName + " · 加载中…");
 
         taskGetConvList = new NanoMarsTaskWrapper<Main.ConversationListRequest.Builder, Main.ConversationListResponse.Builder>(
                 Main.ConversationListRequest.newBuilder(),
@@ -217,29 +264,46 @@ public class ConversationActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onTaskEnd(int errType, int errCode) {
+            public void onTaskEnd(final int errType, final int errCode) {
                 runOnUiThread(new Runnable() {
 
                     @Override
                     public void run() {
+                        // The server answers HTTP 204 when it has no topics for the requested filter.
+                        final boolean requestOk = (errType == 0 && errCode == 0)
+                                || (errType == StnLogic.ectHttp && errCode == HTTP_NO_CONTENT);
+                        final long cost = SystemClock.elapsedRealtime() - startTime;
+
                         if (response != null) {
                             for (Main.Conversation conv : response.getListList()) {
                                 dataList.add(new Conversation(conv.getName(), conv.getTopic(), conv.getNotice()));
                             }
                         }
 
+                        progressBar.setVisibility(View.INVISIBLE);
+                        swipeRefreshLayout.setRefreshing(false);
+
                         if (!dataList.isEmpty()) {
-                            progressBar.setVisibility(View.INVISIBLE);
                             conversationListAdapter.list.clear();
                             conversationListAdapter.list.addAll(dataList);
                             conversationListAdapter.notifyDataSetChanged();
-
-                            swipeRefreshLayout.setRefreshing(false);
+                            conversationInfo.setText("筛选：" + filterName + " · " + dataList.size()
+                                    + " 个话题 · 耗时 " + cost + " ms");
 
                         } else {
                             Log.i(TAG, "getconvlist: empty response list");
-                            progressBar.setVisibility(View.INVISIBLE);
-                            textView.setVisibility(View.VISIBLE);
+
+                            if (requestOk) {
+                                // The server answered but has no topics for this filter.
+                                conversationListAdapter.list.clear();
+                                conversationListAdapter.notifyDataSetChanged();
+                                conversationInfo.setText("筛选：" + filterName + " · 该筛选下暂无话题 · 耗时 "
+                                        + cost + " ms");
+                            } else {
+                                textView.setVisibility(View.VISIBLE);
+                                conversationInfo.setText("筛选：" + filterName + " · 请求失败 errType=" + errType
+                                        + ", errCode=" + errCode + " · 耗时 " + cost + " ms");
+                            }
                         }
                     }
                 });
