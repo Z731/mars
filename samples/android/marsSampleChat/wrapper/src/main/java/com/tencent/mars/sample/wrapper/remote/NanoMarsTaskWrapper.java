@@ -61,7 +61,11 @@ public abstract class NanoMarsTaskWrapper<T extends GeneratedMessageLite.Builder
     public int buf2resp(byte[] buf) {
         try {
             Log.d(TAG, "decode response buffer, [%s]", MemoryDump.dumpHex(buf));
-            response.mergeFrom(buf);
+            // A message whose fields are all empty is encoded as zero bytes, and Mars hands such a body
+            // over as null. That is a valid empty message, not a decode failure.
+            if (buf != null && buf.length > 0) {
+                response.mergeFrom(buf);
+            }
 
             onPostDecode(response);
             return StnLogic.RESP_FAIL_HANDLE_NORMAL;

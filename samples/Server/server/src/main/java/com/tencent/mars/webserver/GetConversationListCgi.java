@@ -73,10 +73,9 @@ public class GetConversationListCgi {
 
             logger.info(LogUtils.format("request from access_token=%s, type=%d", request.getAccessToken(), request.getType()));
 
-            List<Main.Conversation> conversationList = null;
+            // Filters other than DEFAULT have no topics: answer with an empty list, not an error.
+            List<Main.Conversation> conversationList = new LinkedList<Main.Conversation>();
             if (request.getType() == Main.ConversationListRequest.FilterType.DEFAULT_VALUE) {
-                conversationList = new LinkedList<Main.Conversation>();
-
                 for (String[] conv : conDetails) {
                     conversationList.add(Main.Conversation.newBuilder()
                             .setName(conv[0])
