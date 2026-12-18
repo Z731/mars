@@ -12,7 +12,7 @@
 
 **结论与决策**　保留为 SDK 接入和联调参考；下一阶段先定位停滞，再决定是否开展性能验收。暂不对外给出性能排名或生产可用承诺。
 
-**入口**　[技术评审](technical-review.md) · [实测证据](../samples/android/marsSampleChat/真机调试与基准测试总结.md) · [完整清单](catalog/index.md)
+**入口**　[技术评审](technical-review.md) · [实测证据](../../samples/android/marsSampleChat/真机调试与基准测试总结.md) · [完整清单](catalog/index.md)
 
 ---
 

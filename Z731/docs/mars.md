@@ -16,19 +16,19 @@ Mars 面向移动应用的小数据量网络传输场景，提供跨平台网络
 
 | 路径 | 用途 |
 | --- | --- |
-| [`mars/`](../mars) | Mars 核心源代码、构建脚本、平台 SDK 和第三方依赖 |
-| [`samples/android/marsSampleChat/`](../samples/android/marsSampleChat) | Android 聊天完整示例 |
-| [`samples/android/xlogSample/`](../samples/android/xlogSample) | Android Xlog 最小集成示例 |
-| [`samples/Server/`](../samples/Server) | 聊天示例配套的 Java Netty/TCP 和 Jetty/HTTP 服务端 |
-| [`samples/benchmark/`](../samples/benchmark) | Android 和 iOS 的 Mars 短连接性能与弱网恢复基准测试 |
-| [`README.md`](../README.md) | Mars 官方集成说明 |
-| [`Z731_Chat_mars.txt`](../Z731_Chat_mars.txt) | 当前仓库的开发、构建、调试与验证记录 |
+| [`mars/`](../../mars) | Mars 核心源代码、构建脚本、平台 SDK 和第三方依赖 |
+| [`samples/android/marsSampleChat/`](../../samples/android/marsSampleChat) | Android 聊天完整示例 |
+| [`samples/android/xlogSample/`](../../samples/android/xlogSample) | Android Xlog 最小集成示例 |
+| [`samples/Server/`](../../samples/Server) | 聊天示例配套的 Java Netty/TCP 和 Jetty/HTTP 服务端 |
+| [`samples/benchmark/`](../../samples/benchmark) | Android 和 iOS 的 Mars 短连接性能与弱网恢复基准测试 |
+| [`README.md`](../../README.md) | Mars 官方集成说明 |
+| [`Z731_Chat_mars.txt`](../../Z731_Chat_mars.txt) | 当前仓库的开发、构建、调试与验证记录 |
 
 ## 核心模块
 
 ### comm
 
-[`mars/comm/`](../mars/comm) 是公共基础库，提供线程、消息队列、协程、socket、DNS、网络平台抽象、字符串、时间、加密、缓存和跨平台容器等能力。
+[`mars/comm/`](../../mars/comm) 是公共基础库，提供线程、消息队列、协程、socket、DNS、网络平台抽象、字符串、时间、加密、缓存和跨平台容器等能力。
 
 主要用途包括：
 
@@ -38,7 +38,7 @@ Mars 面向移动应用的小数据量网络传输场景，提供跨平台网络
 
 ### xlog
 
-[`mars/xlog/`](../mars/xlog) 是高性能日志组件。
+[`mars/xlog/`](../../mars/xlog) 是高性能日志组件。
 
 主要能力：
 
@@ -52,7 +52,7 @@ Mars 面向移动应用的小数据量网络传输场景，提供跨平台网络
 
 ### sdt
 
-[`mars/sdt/`](../mars/sdt) 是网络诊断组件，用于分析和探测网络状态。
+[`mars/sdt/`](../../mars/sdt) 是网络诊断组件，用于分析和探测网络状态。
 
 其职责包括：
 
@@ -62,7 +62,7 @@ Mars 面向移动应用的小数据量网络传输场景，提供跨平台网络
 
 ### stn
 
-[`mars/stn/`](../mars/stn) 是 Mars 的核心信令网络模块，负责实际的数据传输和任务调度。
+[`mars/stn/`](../../mars/stn) 是 Mars 的核心信令网络模块，负责实际的数据传输和任务调度。
 
 主要能力包括：
 
@@ -78,9 +78,9 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
 
 ### app、baseevent 和 boot
 
-- [`mars/app/`](../mars/app) 管理应用级配置、回调和客户端信息。
-- [`mars/baseevent/`](../mars/baseevent) 处理前后台切换、网络变化等基础事件。
-- [`mars/boot/`](../mars/boot) 提供 Context 和 Manager 启动机制。
+- [`mars/app/`](../../mars/app) 管理应用级配置、回调和客户端信息。
+- [`mars/baseevent/`](../../mars/baseevent) 处理前后台切换、网络变化等基础事件。
+- [`mars/boot/`](../../mars/boot) 提供 Context 和 Manager 启动机制。
 
 这些模块共同支持 Mars 的初始化、生命周期管理和平台事件通知。
 
@@ -121,10 +121,10 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
 
 | 平台 | 入口 |
 | --- | --- |
-| Android | [`mars/build_android.py`](../mars/build_android.py) |
-| iOS | [`mars/build_ios.py`](../mars/build_ios.py) |
-| macOS | [`mars/build_osx.py`](../mars/build_osx.py) |
-| Windows | [`mars/build_windows.py`](../mars/build_windows.py) |
+| Android | [`mars/build_android.py`](../../mars/build_android.py) |
+| iOS | [`mars/build_ios.py`](../../mars/build_ios.py) |
+| macOS | [`mars/build_osx.py`](../../mars/build_osx.py) |
+| Windows | [`mars/build_windows.py`](../../mars/build_windows.py) |
 
 构建脚本依赖 Python 3.10 或更高版本。Android 默认使用 CMake 和 NDK；本仓库还提供 Gradle 工程打包 Mars Android SDK AAR。
 
@@ -132,7 +132,7 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
 
 ## Android 聊天示例
 
-[`marsSampleChat`](../samples/android/marsSampleChat/README.md) 展示了基于 Mars 的完整聊天应用：
+[`marsSampleChat`](../../samples/android/marsSampleChat/README.md) 展示了基于 Mars 的完整聊天应用：
 
 - 从服务端拉取话题列表。
 - 在聊天页面发送文本消息。
@@ -154,11 +154,11 @@ Mars 通过任务描述指定主机、路径、命令 ID、超时及是否使用
   -> 聊天界面刷新
 ```
 
-示例保留 `NanoMarsTaskWrapper` 名称，但[应用构建配置](../samples/android/marsSampleChat/app/build.gradle)使用 Protobuf Lite 和 Java Lite 生成器。主要协议位于 [app/src/main/proto/](../samples/android/marsSampleChat/app/src/main/proto)。
+示例保留 `NanoMarsTaskWrapper` 名称，但[应用构建配置](../../samples/android/marsSampleChat/app/build.gradle)使用 Protobuf Lite 和 Java Lite 生成器。主要协议位于 [app/src/main/proto/](../../samples/android/marsSampleChat/app/src/main/proto)。
 
 ## 配套服务端
 
-[`samples/Server`](../samples/Server/README.md) 提供聊天示例配套的 Java 服务：
+[`samples/Server`](../../samples/Server/README.md) 提供聊天示例配套的 Java 服务：
 
 - Netty TCP 代理默认监听 `8081`。
 - Jetty/Jersey HTTP CGI 默认监听 `8080`。
@@ -184,11 +184,11 @@ adb -s <device_serial> reverse tcp:8080 tcp:8080
 adb -s <device_serial> reverse tcp:8081 tcp:8081
 ```
 
-服务端启动、Java 环境、端口和验证方法见 [`运行服务手册.md`](../samples/Server/运行服务手册.md)。
+服务端启动、Java 环境、端口和验证方法见 [`运行服务手册.md`](../../samples/Server/运行服务手册.md)。
 
 ## Xlog 示例
 
-[`xlogSample`](../samples/android/xlogSample/README.md) 是最小的 Android 日志集成工程。
+[`xlogSample`](../../samples/android/xlogSample/README.md) 是最小的 Android 日志集成工程。
 
 示例展示了：
 
@@ -200,7 +200,7 @@ adb -s <device_serial> reverse tcp:8081 tcp:8081
 
 ## Benchmark 示例
 
-[`samples/benchmark`](../samples/benchmark/README.md) 提供 Android 和 iOS 的手工性能对比：
+[`samples/benchmark`](../../samples/benchmark/README.md) 提供 Android 和 iOS 的手工性能对比：
 
 - Mars 短连接与 OkHttp/AFNetworking 对比。
 - 普通请求耗时、成功率和平均耗时统计。
@@ -224,9 +224,9 @@ adb -s <device_serial> reverse tcp:8081 tcp:8081
 
 ## 使用建议
 
-- 优先阅读官方 [`README.md`](../README.md) 和对应平台示例。
-- Android 聊天功能以 [`marsSampleChat`](../samples/android/marsSampleChat/README.md) 为完整参考。
-- Xlog 集成以 [`xlogSample`](../samples/android/xlogSample/README.md) 为最小参考。
-- 真机联调先启动 [`samples/Server`](../samples/Server/README.md)，再逐设备配置 ADB reverse。
+- 优先阅读官方 [`README.md`](../../README.md) 和对应平台示例。
+- Android 聊天功能以 [`marsSampleChat`](../../samples/android/marsSampleChat/README.md) 为完整参考。
+- Xlog 集成以 [`xlogSample`](../../samples/android/xlogSample/README.md) 为最小参考。
+- 真机联调先启动 [`samples/Server`](../../samples/Server/README.md)，再逐设备配置 ADB reverse。
 - 修改 Mars native 源码后，需要重新构建对应 ABI 和 SDK AAR，不能只替换 Java 壳。
 - 聊天示例仍有局限：消息只保存在内存中，使用固定匿名账号和访问令牌，不是生产级认证和存储方案。

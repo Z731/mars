@@ -42,7 +42,7 @@
 
 **讲**：“我先画三块：手机主进程、手机服务进程和开发机。主进程持有 UI，服务进程持有网络核心，开发机提供 TCP 和 HTTP 两个入口。三者之间分别跨越 Binder、JNI 和网络边界。排查时不能把这三类调用混在一起。”
 
-**展示**：打开[模块图](technical-review.md)和[服务手册](../samples/Server/运行服务手册.md)。在图上标出两个设备各自的本机地址和端口转发。讲清为什么开发机服务启动成功不代表设备已经可达。
+**展示**：打开[模块图](technical-review.md)和[服务手册](../../samples/Server/运行服务手册.md)。在图上标出两个设备各自的本机地址和端口转发。讲清为什么开发机服务启动成功不代表设备已经可达。
 
 **追问**：“为什么不是一个 HTTP 请求就能验完？”——列表只走其中一条路径，无法覆盖长链、主动推送和接收端刷新。
 
@@ -50,7 +50,7 @@
 
 **讲**：“先看应用究竟引用什么，再看库加载后建立了什么。AAR 决定 Java 声明和原生实现是否一起交付；Context 决定调用时能否查到对应管理器；桥接对象决定回调能否返回。三者是不同层次的条件。”
 
-**展示**：对照 [SDK 子工程](../mars/settings.gradle)、[应用构建](../samples/android/marsSampleChat/app/build.gradle) 与[管理器初始化](../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/Mars2ManagerBootstrap.java)。指出本地重编 native 后还要重新打包，再核实实际安装的 ABI。
+**展示**：对照 [SDK 子工程](../../mars/settings.gradle)、[应用构建](../../samples/android/marsSampleChat/app/build.gradle) 与[管理器初始化](../../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/Mars2ManagerBootstrap.java)。指出本地重编 native 后还要重新打包，再核实实际安装的 ABI。
 
 **追问**：“能加载库为什么还会失败？”——链接成功不能替代对象注册，也不能保证旧回调被桥接。
 
@@ -58,7 +58,7 @@
 
 **讲**：“从用户输入一条消息开始。先看任务声明支持哪些通道，再看它如何得到任务号。提交前建立任务映射，编码和完成时反向查找。客户端允许的通道、服务端的命令、协议的正文属于不同层，使得同一个调度器可以服务不同业务。”
 
-**展示**：打开[发信任务](../samples/android/marsSampleChat/app/src/main/java/com/tencent/mars/sample/chat/TextMessageTask.java)和[任务登记处](../samples/android/marsSampleChat/wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceStub.java#L71)。按上面的字段口述稿，把命令 3、长链限制、任务 ID、话题写在白板不同列；再看 [JNI](../mars/stn/jni/com_tencent_mars_stn_StnLogic_Java2C.cc#L182) 如何读字段。
+**展示**：打开[发信任务](../../samples/android/marsSampleChat/app/src/main/java/com/tencent/mars/sample/chat/TextMessageTask.java)和[任务登记处](../../samples/android/marsSampleChat/wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceStub.java#L71)。按上面的字段口述稿，把命令 3、长链限制、任务 ID、话题写在白板不同列；再看 [JNI](../../mars/stn/jni/com_tencent_mars_stn_StnLogic_Java2C.cc#L182) 如何读字段。
 
 **追问**：“两个通道都关掉会怎样？”——Stub 直接报告非法通道策略，不会自动替业务选择。
 
@@ -66,7 +66,7 @@
 
 **讲**：“通用任务进入 NetCore 后才进入相应的任务管理器。长链代理收到数据，不会直接让所有手机显示消息。它先识别命令，调用 CGI，再依据业务码决定是否推送。广播只面向对应话题的连接，跳过原连接。”
 
-**展示**：打开 [NetCore](../mars/stn/src/net_core.cc)、[帧头](../samples/Server/server/src/main/java/com/tencent/mars/proxy/NetMsgHeader.java#L65) 和[推送实现](../samples/Server/server/src/main/java/com/tencent/mars/logicserver/TopicChats.java#L110)。画出五个整数的固定头，再把请求 `text` 连到推送 `content`。
+**展示**：打开 [NetCore](../../mars/stn/src/net_core.cc)、[帧头](../../samples/Server/server/src/main/java/com/tencent/mars/proxy/NetMsgHeader.java#L65) 和[推送实现](../../samples/Server/server/src/main/java/com/tencent/mars/logicserver/TopicChats.java#L110)。画出五个整数的固定头，再把请求 `text` 连到推送 `content`。
 
 **追问**：“直接打发信 CGI 能验证广播吗？”——不能，触发广播的分支在 TCP 代理。
 
@@ -82,6 +82,6 @@
 
 **讲**：“对照组完成五百次；另一组多轮在中途停住。如果只平均已返回的请求，就把没有返回的请求排除在外。人工介入后终于跑完，也改变了测试条件。因此现阶段可报告的是完成性异常，而不是两个框架的速度差。”
 
-**展示**：打开[基准记录](../samples/android/marsSampleChat/真机调试与基准测试总结.md)。在白板写下提交、入队、线程执行、服务端接收、业务回调五个时间点。逐项指出目前有证据和缺证据的位置，说明下一轮如何保留现场。
+**展示**：打开[基准记录](../../samples/android/marsSampleChat/真机调试与基准测试总结.md)。在白板写下提交、入队、线程执行、服务端接收、业务回调五个时间点。逐项指出目前有证据和缺证据的位置，说明下一轮如何保留现场。
 
 **追问与结尾**：“什么情况下可以重新比较？”——相同设备、负载和端点，无人工介入，完整披露成功、失败、超时及延迟分布。当前可交付的是接入方案与复验路径，不是生产容量保证。

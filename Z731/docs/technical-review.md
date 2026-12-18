@@ -6,7 +6,7 @@
 
 基线为 `Z731/mars` 的 `0f50470e` 跟踪路径。一个 Git 仓库里有多套工程，不是多个独立服务仓库。上游 [Tencent/mars](https://github.com/Tencent/mars) 提供跨平台网络和日志组件；本仓库的重点是本地 SDK 接入、旧业务回调兼容及样例联调。示例服务端不是 SDK 运行时必需的后端。
 
-**建议接受为集成参考，暂不作为生产容量或可靠性依据。** 已有证据能串起双机发信、收信和回调；尚不能证明高负载下任务都能结束、进程重启后消息可恢复，或各平台表现一致。以下源码关系为静态核对，设备数字来自[历史实测](../samples/android/marsSampleChat/真机调试与基准测试总结.md)，本次未重新运行应用。
+**建议接受为集成参考，暂不作为生产容量或可靠性依据。** 已有证据能串起双机发信、收信和回调；尚不能证明高负载下任务都能结束、进程重启后消息可恢复，或各平台表现一致。以下源码关系为静态核对，设备数字来自[历史实测](../../samples/android/marsSampleChat/真机调试与基准测试总结.md)，本次未重新运行应用。
 
 ## 2. 根目录、模块与层次
 
@@ -19,7 +19,7 @@ flowchart TD
   C[".code.yaml / clang_format_ignore.txt / .gitignore"] -.统计、格式、跟踪范围.-> W["工作树"]
   B["codecc.sh"] --> P["mars/build_android.py"]
   P --> M
-  Z["Z731_Chat_mars.txt"] -.历史问题.-> D["docs/"]
+  Z["Z731_Chat_mars.txt"] -.历史问题.-> D["Z731/docs/"]
   D -.记录.-> S["samples/"]
   D -.说明.-> M
   S -->|客户端接入| M
@@ -46,7 +46,7 @@ flowchart TD
   K["benchmark"] -.借用宿主.-> A
 ```
 
-构建视角另看 [CMakeLists.txt](../mars/CMakeLists.txt) 和 [settings.gradle](../mars/settings.gradle)：CMake 收集原生子目标，Gradle 区分完整 SDK 与日志 SDK。`add_subdirectory` 不表示每个产物都链接全部目标。Android 聊天的 app 与 wrapper 都使用本地 AAR；日志样例走 Java 源码和独立 `.so`，不能靠更新聊天 AAR 同步它。
+构建视角另看 [CMakeLists.txt](../../mars/CMakeLists.txt) 和 [settings.gradle](../../mars/settings.gradle)：CMake 收集原生子目标，Gradle 区分完整 SDK 与日志 SDK。`add_subdirectory` 不表示每个产物都链接全部目标。Android 聊天的 app 与 wrapper 都使用本地 AAR；日志样例走 Java 源码和独立 `.so`，不能靠更新聊天 AAR 同步它。
 
 ## 3. 目录 → 作用 → 依赖 → 上下游（两页模块表）
 
@@ -57,41 +57,41 @@ flowchart TD
 |目录 / 文件入口|作用|依赖|上游 → 下游|
 |---|---|---|---|
 |[docs](.)|记录构建、联调与限制|源码、实测记录|开发与测试 → 评审和交接|
-|[mars](../mars)|平台构建；`build_android.py`、`build_ios.py`、`build_osx.py`、`build_watch.py`、`build_windows.py` 分平台入口|工具链、CMake、`mars_utils.py`|构建者 → 原生库或框架|
-|[app](../mars/app)|`app_manager.cc` 提供应用身份与客户端配置接口|Context、平台回调|宿主配置 → 网络组件|
-|[baseevent](../mars/baseevent)|`base_logic.h` 定义生命周期和网络变化入口|事件信号、comm|系统事件 → 订阅方|
-|[boost](../mars/boost)|模板、信号、线程与上下文支持|平台编译条件|原生使用方 → 基础算法与类型|
-|[boot](../mars/boot)|`context.cc` 管理按上下文注册的 manager|`base_manager.h`|启动逻辑 → manager 查询|
-|[comm](../mars/comm)|队列、线程、定时器、DNS、socket 和系统适配|平台 API、部分 Boost 组件|STN、SDT、日志 → OS|
-|[googlemock](../mars/googlemock) / [googletest](../mars/googletest)|替身和断言|测试编译环境|测试用例 → 测试结果|
-|[gradle](../mars/gradle)|依赖、发布脚本与 wrapper|Gradle、Android 插件|工程配置 → 打包任务|
-|[libraries](../mars/libraries)|完整 SDK 提供 JNI、封包和管理器；日志 SDK 提供精简接口|Java 接口、原生库|应用 → 本地 AAR / JNI|
-|[lint](../mars/lint)|风格与静态检查工具|配置和规则文件|扫描脚本 → 诊断|
-|[mars-log-mac.xcodeproj](../mars/mars-log-mac.xcodeproj)|macOS 日志工程配置|Xcode|构建流程 → 日志目标|
-|[openssl](../mars/openssl) / [rapidjson](../mars/rapidjson)|平台加密库与 JSON 头文件|目标 ABI、编译头路径|引用方 → 密码学或 JSON 接口|
-|[sdt](../mars/sdt)|`sdt_core.cc` 编排探测；`activecheck` 定义检查器，`checkimpl` 执行查询|comm、平台网络|诊断请求 → 检测结果|
-|[stn](../mars/stn)|`stn_logic.cc` 路由，`stn_manager.cc` 接管任务，`src` 调度通道|boot、app、事件、comm|SDK → TCP / HTTP → 回调|
-|[xlog](../mars/xlog)|`appender.cc` 组织日志写入，缓冲实现区分压缩方式|comm、压缩与可选加密|日志调用 → 控制台或文件|
-|[zstd](../mars/zstd)|压缩库以及独立工具、测试|C 工具链、xxHash|日志缓冲等 → 压缩字节|
+|[mars](../../mars)|平台构建；`build_android.py`、`build_ios.py`、`build_osx.py`、`build_watch.py`、`build_windows.py` 分平台入口|工具链、CMake、`mars_utils.py`|构建者 → 原生库或框架|
+|[app](../../mars/app)|`app_manager.cc` 提供应用身份与客户端配置接口|Context、平台回调|宿主配置 → 网络组件|
+|[baseevent](../../mars/baseevent)|`base_logic.h` 定义生命周期和网络变化入口|事件信号、comm|系统事件 → 订阅方|
+|[boost](../../mars/boost)|模板、信号、线程与上下文支持|平台编译条件|原生使用方 → 基础算法与类型|
+|[boot](../../mars/boot)|`context.cc` 管理按上下文注册的 manager|`base_manager.h`|启动逻辑 → manager 查询|
+|[comm](../../mars/comm)|队列、线程、定时器、DNS、socket 和系统适配|平台 API、部分 Boost 组件|STN、SDT、日志 → OS|
+|[googlemock](../../mars/googlemock) / [googletest](../../mars/googletest)|替身和断言|测试编译环境|测试用例 → 测试结果|
+|[gradle](../../mars/gradle)|依赖、发布脚本与 wrapper|Gradle、Android 插件|工程配置 → 打包任务|
+|[libraries](../../mars/libraries)|完整 SDK 提供 JNI、封包和管理器；日志 SDK 提供精简接口|Java 接口、原生库|应用 → 本地 AAR / JNI|
+|[lint](../../mars/lint)|风格与静态检查工具|配置和规则文件|扫描脚本 → 诊断|
+|[mars-log-mac.xcodeproj](../../mars/mars-log-mac.xcodeproj)|macOS 日志工程配置|Xcode|构建流程 → 日志目标|
+|[openssl](../../mars/openssl) / [rapidjson](../../mars/rapidjson)|平台加密库与 JSON 头文件|目标 ABI、编译头路径|引用方 → 密码学或 JSON 接口|
+|[sdt](../../mars/sdt)|`sdt_core.cc` 编排探测；`activecheck` 定义检查器，`checkimpl` 执行查询|comm、平台网络|诊断请求 → 检测结果|
+|[stn](../../mars/stn)|`stn_logic.cc` 路由，`stn_manager.cc` 接管任务，`src` 调度通道|boot、app、事件、comm|SDK → TCP / HTTP → 回调|
+|[xlog](../../mars/xlog)|`appender.cc` 组织日志写入，缓冲实现区分压缩方式|comm、压缩与可选加密|日志调用 → 控制台或文件|
+|[zstd](../../mars/zstd)|压缩库以及独立工具、测试|C 工具链、xxHash|日志缓冲等 → 压缩字节|
 
 ### 第 2 页：工程、业务包与调用方
 
 |目录 / 工程|作用|依赖|上游 → 下游|
 |---|---|---|---|
-|[Mac](../samples/Mac)|`CoreUI` 展示，`Bussiness` 组织 CGI，`PublicComponentV2` 适配回调|Xcode、Proto、Mars|窗口 → NetworkService → 原生网络|
-|[Server](../samples/Server)|启动脚本和 Gradle 聚合；[settings](../samples/Server/settings.gradle) 仅纳入 `:server`，`app` 是另存的 Android 工程内容|Java 8、旧 Gradle|启动者 → Jetty、Netty|
-|[server / datacenter](../samples/Server/server/src/main/java/com/tencent/mars/datacenter)|`CacheData` 建立内存 SQLite|SQLite JDBC|ProxyServer、ProxySession → 临时会话数据|
-|[logicserver](../samples/Server/server/src/main/java/com/tencent/mars/logicserver)|按连接管理会话，按话题维护通道集合|CacheData、Netty|代理处理器 → 会话查找、推送|
-|[proxy](../samples/Server/server/src/main/java/com/tencent/mars/proxy)|拆包、命令路由、连接活动检查、回写|Netty、HTTP 客户端|TCP 8081 → CGI 或心跳处理|
-|[webserver](../samples/Server/server/src/main/java/com/tencent/mars/webserver)|Hello、Echo、列表和发信接口|Jersey、Protobuf|HTTP 8080 → 二进制响应|
-|[Windows](../samples/Windows)|对话框和 `Business/MarsWrapper` 封装 CGI|WTL、Protobuf、CMake|窗口 → 任务 → 原生回调|
-|[android / marsSampleChat / app](../samples/android/marsSampleChat/app)|`sample` 初始化与列表；`chat` 发信与内存模型；`core` 事件分发；`statistic` 显示报告|wrapper、AAR、Protobuf Lite|界面 → 任务；推送 → 界面|
-|[wrapper](../samples/android/marsSampleChat/wrapper)|`remote` 管理绑定和任务，`service` 管理进程内 SDK 与回调|AIDL、AAR|业务 → Binder → STN|
-|[xlogSample](../samples/android/xlogSample)|展示 Java 与原生日志入口|本地 Xlog 源码、CMake、`libmarsxlog.so`|MainActivity / JNI → 日志输出|
-|[benchmark](../samples/benchmark)|`BenchMarkTest.java` 与 `benchmark_afnetworking_mars.mm` 是宿主片段|旧 OkHttp、AFNetworking|手工实验 → 成功率和耗时|
-|[iOS / XloggerSwiftDemo](../samples/iOS/XloggerSwiftDemo)|Swift 日志接入|平台桥接与日志库|Swift 界面 → Xlog|
-|[iOSDemo](../samples/iOS/iOSDemo)|聊天、协议、任务与回调|ObjC++、Protobuf|控制器 → Bussiness → Mars|
-|[iOSDemoXlog](../samples/iOS/iOSDemoXlog)|Objective-C 日志接口演示|Xcode、Xlog|示例入口 → 日志文件|
+|[Mac](../../samples/Mac)|`CoreUI` 展示，`Bussiness` 组织 CGI，`PublicComponentV2` 适配回调|Xcode、Proto、Mars|窗口 → NetworkService → 原生网络|
+|[Server](../../samples/Server)|启动脚本和 Gradle 聚合；[settings](../../samples/Server/settings.gradle) 仅纳入 `:server`，`app` 是另存的 Android 工程内容|Java 8、旧 Gradle|启动者 → Jetty、Netty|
+|[server / datacenter](../../samples/Server/server/src/main/java/com/tencent/mars/datacenter)|`CacheData` 建立内存 SQLite|SQLite JDBC|ProxyServer、ProxySession → 临时会话数据|
+|[logicserver](../../samples/Server/server/src/main/java/com/tencent/mars/logicserver)|按连接管理会话，按话题维护通道集合|CacheData、Netty|代理处理器 → 会话查找、推送|
+|[proxy](../../samples/Server/server/src/main/java/com/tencent/mars/proxy)|拆包、命令路由、连接活动检查、回写|Netty、HTTP 客户端|TCP 8081 → CGI 或心跳处理|
+|[webserver](../../samples/Server/server/src/main/java/com/tencent/mars/webserver)|Hello、Echo、列表和发信接口|Jersey、Protobuf|HTTP 8080 → 二进制响应|
+|[Windows](../../samples/Windows)|对话框和 `Business/MarsWrapper` 封装 CGI|WTL、Protobuf、CMake|窗口 → 任务 → 原生回调|
+|[android / marsSampleChat / app](../../samples/android/marsSampleChat/app)|`sample` 初始化与列表；`chat` 发信与内存模型；`core` 事件分发；`statistic` 显示报告|wrapper、AAR、Protobuf Lite|界面 → 任务；推送 → 界面|
+|[wrapper](../../samples/android/marsSampleChat/wrapper)|`remote` 管理绑定和任务，`service` 管理进程内 SDK 与回调|AIDL、AAR|业务 → Binder → STN|
+|[xlogSample](../../samples/android/xlogSample)|展示 Java 与原生日志入口|本地 Xlog 源码、CMake、`libmarsxlog.so`|MainActivity / JNI → 日志输出|
+|[benchmark](../../samples/benchmark)|`BenchMarkTest.java` 与 `benchmark_afnetworking_mars.mm` 是宿主片段|旧 OkHttp、AFNetworking|手工实验 → 成功率和耗时|
+|[iOS / XloggerSwiftDemo](../../samples/iOS/XloggerSwiftDemo)|Swift 日志接入|平台桥接与日志库|Swift 界面 → Xlog|
+|[iOSDemo](../../samples/iOS/iOSDemo)|聊天、协议、任务与回调|ObjC++、Protobuf|控制器 → Bussiness → Mars|
+|[iOSDemoXlog](../../samples/iOS/iOSDemoXlog)|Objective-C 日志接口演示|Xcode、Xlog|示例入口 → 日志文件|
 
 ## 4. 文件级依赖图与阅读清单
 
@@ -124,11 +124,11 @@ flowchart TD
   Z -.消息契约.-> P
 ```
 
-1. 从 [服务初始化](../samples/android/marsSampleChat/wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceNative.java#L99) 核对 `stub`、回调、`Mars.init`、客户端版本、`Mars.onCreate`、Debug IP、长短链地址、确保长连的先后顺序。地址设置在创建之后。
-2. 对照 [发信任务](../samples/android/marsSampleChat/app/src/main/java/com/tencent/mars/sample/chat/TextMessageTask.java) 与 [列表提交](../samples/android/marsSampleChat/app/src/main/java/com/tencent/mars/sample/ConversationActivity.java#L250)。发信注解只开长链；列表调用 `setHttpRequest`。通用调度器支持双通道不等于发信自动回落到 HTTP。
-3. 在 [Stub](../samples/android/marsSampleChat/wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceStub.java#L71) 对照 Bundle 和 Task。先登记再启动；两个通道都关闭会抛出异常。返回 ID 也不能代替结束回调。
-4. 从 [JNI 读字段](../mars/stn/jni/com_tencent_mars_stn_StnLogic_Java2C.cc#L182) 进入 [默认 Context 查询](../mars/stn/stn_logic.cc#L241)，再读 [管理器](../mars/stn/stn_manager.cc)、[NetCore](../mars/stn/src/net_core.cc)、[短链队列](../mars/stn/src/shortlink_task_manager.cc) 与[短链工作逻辑](../mars/stn/src/shortlink.cc)。区分任务入队、线程执行和网络回包。
-5. 对照 [代理路由](../samples/Server/server/src/main/java/com/tencent/mars/proxy/NetMsgHeaderHandler.java#L100)、[发信 CGI](../samples/Server/server/src/main/java/com/tencent/mars/webserver/SendMessageCgi.java#L42) 与[推送循环](../samples/Server/server/src/main/java/com/tencent/mars/logicserver/TopicChats.java#L110)。CGI 回送业务结果，代理检查成功后发起广播，推送循环跳过原连接。仅直接请求 CGI 不会覆盖代理推送路径。
+1. 从 [服务初始化](../../samples/android/marsSampleChat/wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceNative.java#L99) 核对 `stub`、回调、`Mars.init`、客户端版本、`Mars.onCreate`、Debug IP、长短链地址、确保长连的先后顺序。地址设置在创建之后。
+2. 对照 [发信任务](../../samples/android/marsSampleChat/app/src/main/java/com/tencent/mars/sample/chat/TextMessageTask.java) 与 [列表提交](../../samples/android/marsSampleChat/app/src/main/java/com/tencent/mars/sample/ConversationActivity.java#L250)。发信注解只开长链；列表调用 `setHttpRequest`。通用调度器支持双通道不等于发信自动回落到 HTTP。
+3. 在 [Stub](../../samples/android/marsSampleChat/wrapper/src/main/java/com/tencent/mars/sample/wrapper/service/MarsServiceStub.java#L71) 对照 Bundle 和 Task。先登记再启动；两个通道都关闭会抛出异常。返回 ID 也不能代替结束回调。
+4. 从 [JNI 读字段](../../mars/stn/jni/com_tencent_mars_stn_StnLogic_Java2C.cc#L182) 进入 [默认 Context 查询](../../mars/stn/stn_logic.cc#L241)，再读 [管理器](../../mars/stn/stn_manager.cc)、[NetCore](../../mars/stn/src/net_core.cc)、[短链队列](../../mars/stn/src/shortlink_task_manager.cc) 与[短链工作逻辑](../../mars/stn/src/shortlink.cc)。区分任务入队、线程执行和网络回包。
+5. 对照 [代理路由](../../samples/Server/server/src/main/java/com/tencent/mars/proxy/NetMsgHeaderHandler.java#L100)、[发信 CGI](../../samples/Server/server/src/main/java/com/tencent/mars/webserver/SendMessageCgi.java#L42) 与[推送循环](../../samples/Server/server/src/main/java/com/tencent/mars/logicserver/TopicChats.java#L110)。CGI 回送业务结果，代理检查成功后发起广播，推送循环跳过原连接。仅直接请求 CGI 不会覆盖代理推送路径。
 
 ## 5. 类级依赖与回调方向
 
@@ -152,13 +152,13 @@ classDiagram
   ProxySession ..> CacheData : 会话查询
 ```
 
-关键区别：`onTaskEnd` 用于结束本次任务，`onPush` 是独立入站事件。发送端由 `TextMessageTask.onPostDecode` 选择业务回调，结束时投递到主线程；接收端经过过滤器和 `MainService` 分发，再由业务消息处理与广播更新 `ChatDataCore`。旧 API 调用成功不代表 Mars 2 回调必然绑定；需同时核对 [Bootstrap](../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/Mars2ManagerBootstrap.java)、[native bridge](../mars/stn/jni/stn_manager_wrapper.cc) 和 [Java 适配器](../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/stn/Mars2StnManagerCallBack.java)。
+关键区别：`onTaskEnd` 用于结束本次任务，`onPush` 是独立入站事件。发送端由 `TextMessageTask.onPostDecode` 选择业务回调，结束时投递到主线程；接收端经过过滤器和 `MainService` 分发，再由业务消息处理与广播更新 `ChatDataCore`。旧 API 调用成功不代表 Mars 2 回调必然绑定；需同时核对 [Bootstrap](../../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/Mars2ManagerBootstrap.java)、[native bridge](../../mars/stn/jni/stn_manager_wrapper.cc) 和 [Java 适配器](../../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/stn/Mars2StnManagerCallBack.java)。
 
 ## 6. 逐字段对照表
 
 ### 任务、通道与回调
 
-以 [StnLogic.Task](../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/stn/StnLogic.java#L78)、[原生 Task](../mars/stn/stn.h#L99) 和 [JNI 赋值](../mars/stn/jni/com_tencent_mars_stn_StnLogic_Java2C.cc#L215) 为准。此表是人工核对的跨层字段；其他成员见[逐类分卷](catalog/index.md)。
+以 [StnLogic.Task](../../mars/libraries/mars_android_sdk/src/main/java/com/tencent/mars/stn/StnLogic.java#L78)、[原生 Task](../../mars/stn/stn.h#L99) 和 [JNI 赋值](../../mars/stn/jni/com_tencent_mars_stn_StnLogic_Java2C.cc#L215) 为准。此表是人工核对的跨层字段；其他成员见[逐类分卷](catalog/index.md)。
 
 |字段名|含义|作用|上游 → 下游|
 |---|---|---|---|
@@ -177,7 +177,7 @@ classDiagram
 
 ### TCP 帧和业务协议
 
-[NetMsgHeader](../samples/Server/server/src/main/java/com/tencent/mars/proxy/NetMsgHeader.java#L65) 固定区按五个 32 位整数读取，共 20 字节；`bodyLen` 是解码局部变量，不是成员。对照 [Android 协议](../samples/android/marsSampleChat/app/src/main/proto) 和 [服务端协议](../samples/Server/server/src/main/proto)，标签号只在所属消息内有意义。
+[NetMsgHeader](../../samples/Server/server/src/main/java/com/tencent/mars/proxy/NetMsgHeader.java#L65) 固定区按五个 32 位整数读取，共 20 字节；`bodyLen` 是解码局部变量，不是成员。对照 [Android 协议](../../samples/android/marsSampleChat/app/src/main/proto) 和 [服务端协议](../../samples/Server/server/src/main/proto)，标签号只在所属消息内有意义。
 
 |字段名|含义|作用|上游 → 下游|
 |---|---|---|---|

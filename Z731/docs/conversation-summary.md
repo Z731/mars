@@ -24,7 +24,7 @@ Mars 是跨平台网络与日志组件。本仓库把 C/C++ 内核、本地 Andr
 |研发与评审|[技术评审稿：四张关系图、两页模块表、字段与路线图](technical-review.md) · [第三方库与开源链接](third-party-libraries.md)|
 |代码接手人|[目录、包、全部文件、类型与字段分卷](catalog/index.md) · [核心库概览](mars.md)|
 |负责人 / 面试官|[一页 PPT 与会议逐页稿](briefing.md) · [30 秒、2 分钟、5 分钟、30 分钟口述稿](interview.md)|
-|联调与复验|[服务手册](../samples/Server/运行服务手册.md) · [真机调试与基准](../samples/android/marsSampleChat/真机调试与基准测试总结.md)|
+|联调与复验|[服务手册](../../samples/Server/运行服务手册.md) · [真机调试与基准](../../samples/android/marsSampleChat/真机调试与基准测试总结.md)|
 
 ---
 
@@ -140,9 +140,9 @@ OPPO PDNM00 上的结果：
 | `samples/Server/运行服务手册.md` | 服务启动、端口、真机连接 |
 | `samples/android/marsSampleChat/README.md` | 本地 Mars 依赖、初始化顺序、真机调试说明 |
 | `samples/android/marsSampleChat/真机调试与基准测试总结.md` | 聊天修复、断点调试、基准测试 |
-| `docs/mars.md` | `mars` 目录总结 |
-| `docs/third-party-libraries.md` | 仓库第三方库总结（含官方链接、GitHub 链接和简介） |
-| `docs/conversation-summary.md` | 本文 |
+| `Z731/docs/mars.md` | `mars` 目录总结 |
+| `Z731/docs/third-party-libraries.md` | 仓库第三方库总结（含官方链接、GitHub 链接和简介） |
+| `Z731/docs/conversation-summary.md` | 本文 |
 
 提交按“中文提交信息”约定进行；仓库 `.gitignore` 忽略 `mars/libraries/*/`，其中新增的 SDK Java 源文件需 `git add -f` 才会被提交。
 
