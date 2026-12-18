@@ -5,4 +5,6 @@ message MessagePush {
     required string topic = 1;
     required string content = 2;
     required string from = 3;
+    optional int64 msg_id = 4;
+    optional int64 time = 5;
 }

@@ -42,6 +42,8 @@ import com.tencent.mars.sample.api.HelloActivity;
 import com.tencent.mars.sample.api.LoginActivity;
 import com.tencent.mars.sample.api.SubscriptionActivity;
 import com.tencent.mars.sample.chat.ChatActivity;
+import com.tencent.mars.sample.chat.ChatBackup;
+import com.tencent.mars.sample.chat.ChatHistorySync;
 import com.tencent.mars.sample.core.AuthManager;
 import com.tencent.mars.sample.core.MainService;
 import com.tencent.mars.sample.proto.Main;
@@ -165,7 +167,7 @@ public class ConversationActivity extends AppCompatActivity {
         tv.setText(
                 "\n   请注意：\n\n"
                         + "   1. 必须先登录才能使用，登录令牌失效时需要重新登录\n\n"
-                        + "   2. 消息在服务器不做存储，仅在本机保存聊天记录\n\n"
+                        + "   2. 消息会保存在本机和服务器，卸载 App 后登录可找回\n\n"
                         + "   3. 服务器仅将消息推送给与其保持长连接的客户端\n\n"
                         + "      * 当前长连接不可用时您将无法收到消息推送\n\n"
                         + "      * Mars Sample未运行时也将无法收到消息推送\n\n"
@@ -187,11 +189,20 @@ public class ConversationActivity extends AppCompatActivity {
         super.onResume();
         MarsServiceProxy.inst.setForeground(true);
 
+        // Bring back the records saved outside the app before anything else touches them.
+        ChatBackup.restoreAndArm(null);
+
         if (!AuthManager.isLoggedIn()) {
             requireLogin();
         } else if (!topicsLoaded) {
             topicsLoaded = true;
             updateConversationTopics();
+            ChatBackup.restoreAndArm(new Runnable() {
+                @Override
+                public void run() {
+                    ChatHistorySync.start();
+                }
+            });
         }
     }
 
@@ -369,13 +380,15 @@ public class ConversationActivity extends AppCompatActivity {
     }
 
     private void checkPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
                 //
 
             } else {
                 ActivityCompat.requestPermissions(this,
-                        new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                        new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                Manifest.permission.READ_EXTERNAL_STORAGE},
                         Constants.STORAGE_REQUESTCODE);
             }
         }
@@ -387,6 +400,7 @@ public class ConversationActivity extends AppCompatActivity {
             case Constants.STORAGE_REQUESTCODE:
                 if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                   //  SampleApplicaton.openXlog();
+                    ChatBackup.restoreAndArm(null);
 
                 } else {
                     //

@@ -140,7 +140,8 @@ public class NetMsgHeaderHandler extends ChannelInboundHandlerAdapter {
                         msgXp.body = IOUtils.toByteArray(inputStream);
                         Chat.SendMessageResponse response = Chat.SendMessageResponse.parseFrom(msgXp.body);
                         if (response != null && response.getErrCode() == Chat.SendMessageResponse.Error.ERR_OK_VALUE) {
-                            TopicChats.getInstance().pushMessage(response.getTopic(), response.getText(), response.getFrom(), ctx);
+                            TopicChats.getInstance().pushMessage(response.getTopic(), response.getText(), response.getFrom(),
+                                    response.getMsgId(), response.getTime(), ctx);
                         }
                         IOUtils.closeQuietly(requestDataStream);
                         byte[] respBuf = msgXp.encode();

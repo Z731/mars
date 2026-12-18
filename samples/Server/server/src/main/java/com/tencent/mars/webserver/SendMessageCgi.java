@@ -15,6 +15,7 @@
 package com.tencent.mars.webserver;
 
 import com.tencent.mars.logicserver.AuthService;
+import com.tencent.mars.logicserver.HistoryStore;
 import com.tencent.mars.sample.chat.proto.Chat;
 import com.tencent.mars.utils.LogUtils;
 
@@ -48,17 +49,24 @@ public class SendMessageCgi {
 
             int retCode = Chat.SendMessageResponse.Error.ERR_OK_VALUE;
             String errMsg = "congratulations, " + request.getFrom();
-            if (AuthService.getInstance().userOf(request.getAccessToken()) == null) {
+            String user = AuthService.getInstance().userOf(request.getAccessToken());
+            if (user == null) {
                 retCode = Chat.SendMessageResponse.Error.ERR_AUTH_VALUE;
                 errMsg = "login required";
             }
-            final Chat.SendMessageResponse response = Chat.SendMessageResponse.newBuilder()
+
+            final Chat.SendMessageResponse.Builder builder = Chat.SendMessageResponse.newBuilder()
                     .setErrCode(retCode)
                     .setErrMsg(errMsg)
                     .setFrom(request.getFrom())
                     .setText(request.getText())
-                    .setTopic(request.getTopic())
-                    .build();
+                    .setTopic(request.getTopic());
+            if (user != null) {
+                // The login account is the authoritative sender name; the message is stored for later sync.
+                HistoryStore.Entry entry = HistoryStore.getInstance().append(request.getTopic(), user, request.getText());
+                builder.setFrom(user).setMsgId(entry.id).setTime(entry.time);
+            }
+            final Chat.SendMessageResponse response = builder.build();
 
             final StreamingOutput stream = new StreamingOutput() {
                 public void write(OutputStream os) throws IOException {

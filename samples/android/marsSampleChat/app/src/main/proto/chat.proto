@@ -23,4 +23,30 @@ message SendMessageResponse {
     required string from = 3;
     required string text = 4;
     required string topic = 5;
+    // Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+    optional int64 msg_id = 6;
+    optional int64 time = 7;
+}
+
+
+// Pulls stored messages with id > after_id, oldest first. An empty topic means every topic.
+message HistoryRequest {
+    required string access_token = 1;
+    required string topic = 2;
+    required int64 after_id = 3;
+    required int32 limit = 4;
+}
+
+message HistoryMessage {
+    required int64 id = 1;
+    required string topic = 2;
+    required string from = 3;
+    required string text = 4;
+    required int64 time = 5;
+}
+
+message HistoryResponse {
+    required int32 err_code = 1;
+    repeated HistoryMessage list = 2;
+    optional bool has_more = 3;
 }

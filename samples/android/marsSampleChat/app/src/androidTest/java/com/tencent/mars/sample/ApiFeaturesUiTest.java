@@ -57,6 +57,13 @@ public class ApiFeaturesUiTest {
         context.startActivity(intent);
         device.wait(Until.hasObject(By.pkg(PKG).depth(0)), SHORT_WAIT);
 
+        // A fresh install asks for storage access (used for the chat backup) before anything else.
+        UiObject2 allow = device.wait(Until.findObject(
+                By.res("com.android.permissioncontroller:id/permission_allow_button")), 1000);
+        if (allow != null) {
+            allow.click();
+        }
+
         // Login is mandatory, so a cold start opens on the login page (first login registers). The
         // token lives in the app process, so a restart inside a still-running process skips it.
         long deadline = System.currentTimeMillis() + SHORT_WAIT;

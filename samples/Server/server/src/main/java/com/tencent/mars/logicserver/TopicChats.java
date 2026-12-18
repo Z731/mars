@@ -102,8 +102,8 @@ public class TopicChats {
      * @param from
      * @param context
      */
-    public void pushMessage(String topicName, String content, String from, ChannelHandlerContext context) {
-        new Pusher(topicName, content, from, context).start();
+    public void pushMessage(String topicName, String content, String from, long msgId, long time, ChannelHandlerContext context) {
+        new Pusher(topicName, content, from, msgId, time, context).start();
     }
 
 
@@ -115,12 +115,16 @@ public class TopicChats {
         private String topicName;
         private String content;
         private String from;
+        private long msgId;
+        private long time;
         private ChannelHandlerContext ctx;
 
-        public Pusher(String topicName, String content, String from, ChannelHandlerContext ctx) {
+        public Pusher(String topicName, String content, String from, long msgId, long time, ChannelHandlerContext ctx) {
             this.topicName = topicName;
             this.content = content;
             this.from = from;
+            this.msgId = msgId;
+            this.time = time;
             this.ctx = ctx;
         }
 
@@ -134,6 +138,8 @@ public class TopicChats {
                     Messagepush.MessagePush messagePush = Messagepush.MessagePush.newBuilder()
                             .setContent(content)
                             .setFrom(from)
+                            .setMsgId(msgId)
+                            .setTime(time)
                             .setTopic(topicName).build();
                     NetMsgHeader msgXp = new NetMsgHeader();
                     msgXp.cmdId = BaseConstants.MESSAGE_PUSH;

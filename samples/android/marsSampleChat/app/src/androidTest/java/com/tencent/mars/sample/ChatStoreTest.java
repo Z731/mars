@@ -104,4 +104,50 @@ public class ChatStoreTest {
         assertEquals(0, store.load(TOPIC_A).size());
         assertEquals(1, store.load(TOPIC_B).size());
     }
+
+    private static ChatMsgEntity synced(long serverId, String name, String text) {
+        ChatMsgEntity e = message(text, true, ChatMsgEntity.STATUS_NONE);
+        e.setName(name);
+        e.setServerId(serverId);
+        return e;
+    }
+
+    @Test
+    public void syncedMessageIsInsertedOnlyOnce() throws Exception {
+        assertTrue(store.mergeSyncedAsync(TOPIC_A, synced(900001, "bob", "hi")).get());
+        assertFalse(store.mergeSyncedAsync(TOPIC_A, synced(900001, "bob", "hi")).get());
+
+        assertEquals(1, store.load(TOPIC_A).size());
+        assertEquals(900001, store.load(TOPIC_A).get(0).getServerId());
+        assertTrue(store.maxServerId() >= 900001);
+    }
+
+    @Test
+    public void syncedMessageAdoptsRecordFromBeforeServerIds() throws Exception {
+        store.insertAsync(TOPIC_A, message("old", false, ChatMsgEntity.STATUS_DELIVERED));
+        assertTrue(store.awaitWrites(5000));
+        ChatMsgEntity same = synced(900002, "me", "old");
+
+        assertFalse(store.mergeSyncedAsync(TOPIC_A, same).get());
+
+        List<ChatMsgEntity> rows = store.load(TOPIC_A);
+        assertEquals(1, rows.size());
+        assertEquals(900002, rows.get(0).getServerId());
+    }
+
+    @Test
+    public void importMergesWithoutDuplicates() throws Exception {
+        store.insertAsync(TOPIC_A, message("kept", true, ChatMsgEntity.STATUS_NONE));
+        assertTrue(store.awaitWrites(5000));
+
+        List<ChatStore.Row> backup = new java.util.ArrayList<>();
+        backup.add(new ChatStore.Row(TOPIC_A, message("kept", true, ChatMsgEntity.STATUS_NONE)));
+        backup.add(new ChatStore.Row(TOPIC_A, message("restored", true, ChatMsgEntity.STATUS_NONE)));
+        backup.add(new ChatStore.Row(TOPIC_B, synced(900003, "bob", "other")));
+
+        assertEquals(2, (int) store.importAllAsync(backup).get());
+        assertEquals(0, (int) store.importAllAsync(backup).get());
+        assertEquals(2, store.load(TOPIC_A).size());
+        assertEquals(1, store.load(TOPIC_B).size());
+    }
 }

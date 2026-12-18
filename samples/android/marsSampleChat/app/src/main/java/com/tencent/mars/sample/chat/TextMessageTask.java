@@ -44,6 +44,9 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
     private Runnable onError = null;
     private Runnable onAuthError = null;
 
+    private volatile long msgId;
+    private volatile long msgTime;
+
     private Handler uiHandler = new Handler(Looper.getMainLooper());
 
     public TextMessageTask(String topicName, String text) {
@@ -68,6 +71,8 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
     @Override
     public void onPostDecode(Chat.SendMessageResponse.Builder response) {
         if (response.getErrCode() == Chat.SendMessageResponse.Error.ERR_OK_VALUE) {
+            msgId = response.getMsgId();
+            msgTime = response.getTime();
             callback = onOK;
 
         } else if (response.getErrCode() == Chat.SendMessageResponse.Error.ERR_AUTH_VALUE && onAuthError != null) {
@@ -85,6 +90,11 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
         }
 
         uiHandler.post(callback);
+    }
+
+    /** Server-side id of the stored message, valid inside the onOK callback. */
+    public long getMsgId() {
+        return msgId;
     }
 
     public TextMessageTask onOK(Runnable onOK) {

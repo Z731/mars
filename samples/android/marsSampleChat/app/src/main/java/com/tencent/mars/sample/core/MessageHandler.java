@@ -44,6 +44,8 @@ public class MessageHandler extends BusinessHandler {
                     intent.putExtra("msgfrom", message.getFrom());
                     intent.putExtra("msgcontent", message.getContent());
                     intent.putExtra("msgtopic", message.getTopic());
+                    intent.putExtra("msgid", message.getMsgId());
+                    intent.putExtra("msgtime", message.getTime());
                     SampleApplicaton.getContext().sendBroadcast(intent);
                 } catch (Exception e) {
                     Log.e(TAG, "%s", e.toString());

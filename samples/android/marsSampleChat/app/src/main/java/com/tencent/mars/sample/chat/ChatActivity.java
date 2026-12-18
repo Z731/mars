@@ -198,11 +198,13 @@ public class ChatActivity extends AppCompatActivity implements Observer {
 
         editTextContent.setText("");
 
-        MarsServiceProxy.send(new TextMessageTask(topicName, message)
+        final TextMessageTask task = new TextMessageTask(topicName, message);
+        MarsServiceProxy.send(task
                 .onOK(new Runnable() {
 
                     @Override
                     public void run() {
+                        entity.setServerId(task.getMsgId());
                         entity.setStatus(ChatMsgEntity.STATUS_DELIVERED);
                         entity.setCostMs(SystemClock.elapsedRealtime() - sendTime);
                         ChatDataCore.getInstance().saveStatus(entity);

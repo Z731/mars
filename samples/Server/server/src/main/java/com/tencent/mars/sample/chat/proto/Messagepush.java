@@ -53,6 +53,24 @@ public final class Messagepush {
      */
     com.google.protobuf.ByteString
         getFromBytes();
+
+    /**
+     * <code>optional int64 msg_id = 4;</code>
+     */
+    boolean hasMsgId();
+    /**
+     * <code>optional int64 msg_id = 4;</code>
+     */
+    long getMsgId();
+
+    /**
+     * <code>optional int64 time = 5;</code>
+     */
+    boolean hasTime();
+    /**
+     * <code>optional int64 time = 5;</code>
+     */
+    long getTime();
   }
   /**
    * Protobuf type {@code com.tencent.mars.sample.chat.proto.MessagePush}
@@ -122,6 +140,16 @@ public final class Messagepush {
               com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000004;
               from_ = bs;
+              break;
+            }
+            case 32: {
+              bitField0_ |= 0x00000008;
+              msgId_ = input.readInt64();
+              break;
+            }
+            case 40: {
+              bitField0_ |= 0x00000010;
+              time_ = input.readInt64();
               break;
             }
           }
@@ -290,10 +318,42 @@ public final class Messagepush {
       }
     }
 
+    public static final int MSG_ID_FIELD_NUMBER = 4;
+    private long msgId_;
+    /**
+     * <code>optional int64 msg_id = 4;</code>
+     */
+    public boolean hasMsgId() {
+      return ((bitField0_ & 0x00000008) == 0x00000008);
+    }
+    /**
+     * <code>optional int64 msg_id = 4;</code>
+     */
+    public long getMsgId() {
+      return msgId_;
+    }
+
+    public static final int TIME_FIELD_NUMBER = 5;
+    private long time_;
+    /**
+     * <code>optional int64 time = 5;</code>
+     */
+    public boolean hasTime() {
+      return ((bitField0_ & 0x00000010) == 0x00000010);
+    }
+    /**
+     * <code>optional int64 time = 5;</code>
+     */
+    public long getTime() {
+      return time_;
+    }
+
     private void initFields() {
       topic_ = "";
       content_ = "";
       from_ = "";
+      msgId_ = 0L;
+      time_ = 0L;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
@@ -329,6 +389,12 @@ public final class Messagepush {
       if (((bitField0_ & 0x00000004) == 0x00000004)) {
         output.writeBytes(3, getFromBytes());
       }
+      if (((bitField0_ & 0x00000008) == 0x00000008)) {
+        output.writeInt64(4, msgId_);
+      }
+      if (((bitField0_ & 0x00000010) == 0x00000010)) {
+        output.writeInt64(5, time_);
+      }
       getUnknownFields().writeTo(output);
     }
 
@@ -349,6 +415,14 @@ public final class Messagepush {
       if (((bitField0_ & 0x00000004) == 0x00000004)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBytesSize(3, getFromBytes());
+      }
+      if (((bitField0_ & 0x00000008) == 0x00000008)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(4, msgId_);
+      }
+      if (((bitField0_ & 0x00000010) == 0x00000010)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(5, time_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -473,6 +547,10 @@ public final class Messagepush {
         bitField0_ = (bitField0_ & ~0x00000002);
         from_ = "";
         bitField0_ = (bitField0_ & ~0x00000004);
+        msgId_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000008);
+        time_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000010);
         return this;
       }
 
@@ -513,6 +591,14 @@ public final class Messagepush {
           to_bitField0_ |= 0x00000004;
         }
         result.from_ = from_;
+        if (((from_bitField0_ & 0x00000008) == 0x00000008)) {
+          to_bitField0_ |= 0x00000008;
+        }
+        result.msgId_ = msgId_;
+        if (((from_bitField0_ & 0x00000010) == 0x00000010)) {
+          to_bitField0_ |= 0x00000010;
+        }
+        result.time_ = time_;
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -543,6 +629,12 @@ public final class Messagepush {
           bitField0_ |= 0x00000004;
           from_ = other.from_;
           onChanged();
+        }
+        if (other.hasMsgId()) {
+          setMsgId(other.getMsgId());
+        }
+        if (other.hasTime()) {
+          setTime(other.getTime());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         return this;
@@ -811,6 +903,70 @@ public final class Messagepush {
         return this;
       }
 
+      private long msgId_ ;
+      /**
+       * <code>optional int64 msg_id = 4;</code>
+       */
+      public boolean hasMsgId() {
+        return ((bitField0_ & 0x00000008) == 0x00000008);
+      }
+      /**
+       * <code>optional int64 msg_id = 4;</code>
+       */
+      public long getMsgId() {
+        return msgId_;
+      }
+      /**
+       * <code>optional int64 msg_id = 4;</code>
+       */
+      public Builder setMsgId(long value) {
+        bitField0_ |= 0x00000008;
+        msgId_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional int64 msg_id = 4;</code>
+       */
+      public Builder clearMsgId() {
+        bitField0_ = (bitField0_ & ~0x00000008);
+        msgId_ = 0L;
+        onChanged();
+        return this;
+      }
+
+      private long time_ ;
+      /**
+       * <code>optional int64 time = 5;</code>
+       */
+      public boolean hasTime() {
+        return ((bitField0_ & 0x00000010) == 0x00000010);
+      }
+      /**
+       * <code>optional int64 time = 5;</code>
+       */
+      public long getTime() {
+        return time_;
+      }
+      /**
+       * <code>optional int64 time = 5;</code>
+       */
+      public Builder setTime(long value) {
+        bitField0_ |= 0x00000010;
+        time_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional int64 time = 5;</code>
+       */
+      public Builder clearTime() {
+        bitField0_ = (bitField0_ & ~0x00000010);
+        time_ = 0L;
+        onChanged();
+        return this;
+      }
+
       // @@protoc_insertion_point(builder_scope:com.tencent.mars.sample.chat.proto.MessagePush)
     }
 
@@ -837,8 +993,9 @@ public final class Messagepush {
   static {
     java.lang.String[] descriptorData = {
       "\n\021messagepush.proto\022\"com.tencent.mars.sa" +
-      "mple.chat.proto\";\n\013MessagePush\022\r\n\005topic\030" +
-      "\001 \002(\t\022\017\n\007content\030\002 \002(\t\022\014\n\004from\030\003 \002(\t"
+      "mple.chat.proto\"Y\n\013MessagePush\022\r\n\005topic\030" +
+      "\001 \002(\t\022\017\n\007content\030\002 \002(\t\022\014\n\004from\030\003 \002(\t\022\016\n\006" +
+      "msg_id\030\004 \001(\003\022\014\n\004time\030\005 \001(\003"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -857,7 +1014,7 @@ public final class Messagepush {
     internal_static_com_tencent_mars_sample_chat_proto_MessagePush_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_tencent_mars_sample_chat_proto_MessagePush_descriptor,
-        new java.lang.String[] { "Topic", "Content", "From", });
+        new java.lang.String[] { "Topic", "Content", "From", "MsgId", "Time", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

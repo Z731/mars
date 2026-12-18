@@ -1220,6 +1220,32 @@ public final class Chat {
      */
     com.google.protobuf.ByteString
         getTopicBytes();
+
+    /**
+     * <code>optional int64 msg_id = 6;</code>
+     *
+     * <pre>
+     * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+     * </pre>
+     */
+    boolean hasMsgId();
+    /**
+     * <code>optional int64 msg_id = 6;</code>
+     *
+     * <pre>
+     * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+     * </pre>
+     */
+    long getMsgId();
+
+    /**
+     * <code>optional int64 time = 7;</code>
+     */
+    boolean hasTime();
+    /**
+     * <code>optional int64 time = 7;</code>
+     */
+    long getTime();
   }
   /**
    * Protobuf type {@code com.tencent.mars.sample.chat.proto.SendMessageResponse}
@@ -1300,6 +1326,16 @@ public final class Chat {
               com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000010;
               topic_ = bs;
+              break;
+            }
+            case 48: {
+              bitField0_ |= 0x00000020;
+              msgId_ = input.readInt64();
+              break;
+            }
+            case 56: {
+              bitField0_ |= 0x00000040;
+              time_ = input.readInt64();
               break;
             }
           }
@@ -1616,12 +1652,52 @@ public final class Chat {
       }
     }
 
+    public static final int MSG_ID_FIELD_NUMBER = 6;
+    private long msgId_;
+    /**
+     * <code>optional int64 msg_id = 6;</code>
+     *
+     * <pre>
+     * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+     * </pre>
+     */
+    public boolean hasMsgId() {
+      return ((bitField0_ & 0x00000020) == 0x00000020);
+    }
+    /**
+     * <code>optional int64 msg_id = 6;</code>
+     *
+     * <pre>
+     * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+     * </pre>
+     */
+    public long getMsgId() {
+      return msgId_;
+    }
+
+    public static final int TIME_FIELD_NUMBER = 7;
+    private long time_;
+    /**
+     * <code>optional int64 time = 7;</code>
+     */
+    public boolean hasTime() {
+      return ((bitField0_ & 0x00000040) == 0x00000040);
+    }
+    /**
+     * <code>optional int64 time = 7;</code>
+     */
+    public long getTime() {
+      return time_;
+    }
+
     private void initFields() {
       errCode_ = 0;
       errMsg_ = "";
       from_ = "";
       text_ = "";
       topic_ = "";
+      msgId_ = 0L;
+      time_ = 0L;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
@@ -1671,6 +1747,12 @@ public final class Chat {
       if (((bitField0_ & 0x00000010) == 0x00000010)) {
         output.writeBytes(5, getTopicBytes());
       }
+      if (((bitField0_ & 0x00000020) == 0x00000020)) {
+        output.writeInt64(6, msgId_);
+      }
+      if (((bitField0_ & 0x00000040) == 0x00000040)) {
+        output.writeInt64(7, time_);
+      }
       getUnknownFields().writeTo(output);
     }
 
@@ -1699,6 +1781,14 @@ public final class Chat {
       if (((bitField0_ & 0x00000010) == 0x00000010)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBytesSize(5, getTopicBytes());
+      }
+      if (((bitField0_ & 0x00000020) == 0x00000020)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(6, msgId_);
+      }
+      if (((bitField0_ & 0x00000040) == 0x00000040)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(7, time_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -1827,6 +1917,10 @@ public final class Chat {
         bitField0_ = (bitField0_ & ~0x00000008);
         topic_ = "";
         bitField0_ = (bitField0_ & ~0x00000010);
+        msgId_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000020);
+        time_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000040);
         return this;
       }
 
@@ -1875,6 +1969,14 @@ public final class Chat {
           to_bitField0_ |= 0x00000010;
         }
         result.topic_ = topic_;
+        if (((from_bitField0_ & 0x00000020) == 0x00000020)) {
+          to_bitField0_ |= 0x00000020;
+        }
+        result.msgId_ = msgId_;
+        if (((from_bitField0_ & 0x00000040) == 0x00000040)) {
+          to_bitField0_ |= 0x00000040;
+        }
+        result.time_ = time_;
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -1913,6 +2015,12 @@ public final class Chat {
           bitField0_ |= 0x00000010;
           topic_ = other.topic_;
           onChanged();
+        }
+        if (other.hasMsgId()) {
+          setMsgId(other.getMsgId());
+        }
+        if (other.hasTime()) {
+          setTime(other.getTime());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         return this;
@@ -2297,6 +2405,86 @@ public final class Chat {
         return this;
       }
 
+      private long msgId_ ;
+      /**
+       * <code>optional int64 msg_id = 6;</code>
+       *
+       * <pre>
+       * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+       * </pre>
+       */
+      public boolean hasMsgId() {
+        return ((bitField0_ & 0x00000020) == 0x00000020);
+      }
+      /**
+       * <code>optional int64 msg_id = 6;</code>
+       *
+       * <pre>
+       * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+       * </pre>
+       */
+      public long getMsgId() {
+        return msgId_;
+      }
+      /**
+       * <code>optional int64 msg_id = 6;</code>
+       *
+       * <pre>
+       * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+       * </pre>
+       */
+      public Builder setMsgId(long value) {
+        bitField0_ |= 0x00000020;
+        msgId_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional int64 msg_id = 6;</code>
+       *
+       * <pre>
+       * Server-side id and time (ms) of the stored message; set when err_code is ERR_OK.
+       * </pre>
+       */
+      public Builder clearMsgId() {
+        bitField0_ = (bitField0_ & ~0x00000020);
+        msgId_ = 0L;
+        onChanged();
+        return this;
+      }
+
+      private long time_ ;
+      /**
+       * <code>optional int64 time = 7;</code>
+       */
+      public boolean hasTime() {
+        return ((bitField0_ & 0x00000040) == 0x00000040);
+      }
+      /**
+       * <code>optional int64 time = 7;</code>
+       */
+      public long getTime() {
+        return time_;
+      }
+      /**
+       * <code>optional int64 time = 7;</code>
+       */
+      public Builder setTime(long value) {
+        bitField0_ |= 0x00000040;
+        time_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional int64 time = 7;</code>
+       */
+      public Builder clearTime() {
+        bitField0_ = (bitField0_ & ~0x00000040);
+        time_ = 0L;
+        onChanged();
+        return this;
+      }
+
       // @@protoc_insertion_point(builder_scope:com.tencent.mars.sample.chat.proto.SendMessageResponse)
     }
 
@@ -2306,6 +2494,2676 @@ public final class Chat {
     }
 
     // @@protoc_insertion_point(class_scope:com.tencent.mars.sample.chat.proto.SendMessageResponse)
+  }
+
+  public interface HistoryRequestOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.tencent.mars.sample.chat.proto.HistoryRequest)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>required string access_token = 1;</code>
+     */
+    boolean hasAccessToken();
+    /**
+     * <code>required string access_token = 1;</code>
+     */
+    java.lang.String getAccessToken();
+    /**
+     * <code>required string access_token = 1;</code>
+     */
+    com.google.protobuf.ByteString
+        getAccessTokenBytes();
+
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    boolean hasTopic();
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    java.lang.String getTopic();
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getTopicBytes();
+
+    /**
+     * <code>required int64 after_id = 3;</code>
+     */
+    boolean hasAfterId();
+    /**
+     * <code>required int64 after_id = 3;</code>
+     */
+    long getAfterId();
+
+    /**
+     * <code>required int32 limit = 4;</code>
+     */
+    boolean hasLimit();
+    /**
+     * <code>required int32 limit = 4;</code>
+     */
+    int getLimit();
+  }
+  /**
+   * Protobuf type {@code com.tencent.mars.sample.chat.proto.HistoryRequest}
+   *
+   * <pre>
+   * Pulls stored messages with id &gt; after_id, oldest first. An empty topic means every topic.
+   * </pre>
+   */
+  public static final class HistoryRequest extends
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:com.tencent.mars.sample.chat.proto.HistoryRequest)
+      HistoryRequestOrBuilder {
+    // Use HistoryRequest.newBuilder() to construct.
+    private HistoryRequest(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      super(builder);
+      this.unknownFields = builder.getUnknownFields();
+    }
+    private HistoryRequest(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+
+    private static final HistoryRequest defaultInstance;
+    public static HistoryRequest getDefaultInstance() {
+      return defaultInstance;
+    }
+
+    public HistoryRequest getDefaultInstanceForType() {
+      return defaultInstance;
+    }
+
+    private final com.google.protobuf.UnknownFieldSet unknownFields;
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+        getUnknownFields() {
+      return this.unknownFields;
+    }
+    private HistoryRequest(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      initFields();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 10: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000001;
+              accessToken_ = bs;
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              topic_ = bs;
+              break;
+            }
+            case 24: {
+              bitField0_ |= 0x00000004;
+              afterId_ = input.readInt64();
+              break;
+            }
+            case 32: {
+              bitField0_ |= 0x00000008;
+              limit_ = input.readInt32();
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e.getMessage()).setUnfinishedMessage(this);
+      } finally {
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.class, com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.Builder.class);
+    }
+
+    public static com.google.protobuf.Parser<HistoryRequest> PARSER =
+        new com.google.protobuf.AbstractParser<HistoryRequest>() {
+      public HistoryRequest parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return new HistoryRequest(input, extensionRegistry);
+      }
+    };
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<HistoryRequest> getParserForType() {
+      return PARSER;
+    }
+
+    private int bitField0_;
+    public static final int ACCESS_TOKEN_FIELD_NUMBER = 1;
+    private java.lang.Object accessToken_;
+    /**
+     * <code>required string access_token = 1;</code>
+     */
+    public boolean hasAccessToken() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>required string access_token = 1;</code>
+     */
+    public java.lang.String getAccessToken() {
+      java.lang.Object ref = accessToken_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          accessToken_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string access_token = 1;</code>
+     */
+    public com.google.protobuf.ByteString
+        getAccessTokenBytes() {
+      java.lang.Object ref = accessToken_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        accessToken_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int TOPIC_FIELD_NUMBER = 2;
+    private java.lang.Object topic_;
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    public boolean hasTopic() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    public java.lang.String getTopic() {
+      java.lang.Object ref = topic_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          topic_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getTopicBytes() {
+      java.lang.Object ref = topic_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        topic_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int AFTER_ID_FIELD_NUMBER = 3;
+    private long afterId_;
+    /**
+     * <code>required int64 after_id = 3;</code>
+     */
+    public boolean hasAfterId() {
+      return ((bitField0_ & 0x00000004) == 0x00000004);
+    }
+    /**
+     * <code>required int64 after_id = 3;</code>
+     */
+    public long getAfterId() {
+      return afterId_;
+    }
+
+    public static final int LIMIT_FIELD_NUMBER = 4;
+    private int limit_;
+    /**
+     * <code>required int32 limit = 4;</code>
+     */
+    public boolean hasLimit() {
+      return ((bitField0_ & 0x00000008) == 0x00000008);
+    }
+    /**
+     * <code>required int32 limit = 4;</code>
+     */
+    public int getLimit() {
+      return limit_;
+    }
+
+    private void initFields() {
+      accessToken_ = "";
+      topic_ = "";
+      afterId_ = 0L;
+      limit_ = 0;
+    }
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      if (!hasAccessToken()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasTopic()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasAfterId()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasLimit()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      getSerializedSize();
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        output.writeBytes(1, getAccessTokenBytes());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeBytes(2, getTopicBytes());
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        output.writeInt64(3, afterId_);
+      }
+      if (((bitField0_ & 0x00000008) == 0x00000008)) {
+        output.writeInt32(4, limit_);
+      }
+      getUnknownFields().writeTo(output);
+    }
+
+    private int memoizedSerializedSize = -1;
+    public int getSerializedSize() {
+      int size = memoizedSerializedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(1, getAccessTokenBytes());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(2, getTopicBytes());
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(3, afterId_);
+      }
+      if (((bitField0_ & 0x00000008) == 0x00000008)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(4, limit_);
+      }
+      size += getUnknownFields().getSerializedSize();
+      memoizedSerializedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    protected java.lang.Object writeReplace()
+        throws java.io.ObjectStreamException {
+      return super.writeReplace();
+    }
+
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+
+    public static Builder newBuilder() { return Builder.create(); }
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder(com.tencent.mars.sample.chat.proto.Chat.HistoryRequest prototype) {
+      return newBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() { return newBuilder(this); }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code com.tencent.mars.sample.chat.proto.HistoryRequest}
+     *
+     * <pre>
+     * Pulls stored messages with id &gt; after_id, oldest first. An empty topic means every topic.
+     * </pre>
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:com.tencent.mars.sample.chat.proto.HistoryRequest)
+        com.tencent.mars.sample.chat.proto.Chat.HistoryRequestOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.class, com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.Builder.class);
+      }
+
+      // Construct using com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+        }
+      }
+      private static Builder create() {
+        return new Builder();
+      }
+
+      public Builder clear() {
+        super.clear();
+        accessToken_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        topic_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        afterId_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000004);
+        limit_ = 0;
+        bitField0_ = (bitField0_ & ~0x00000008);
+        return this;
+      }
+
+      public Builder clone() {
+        return create().mergeFrom(buildPartial());
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_descriptor;
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryRequest getDefaultInstanceForType() {
+        return com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.getDefaultInstance();
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryRequest build() {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryRequest result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryRequest buildPartial() {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryRequest result = new com.tencent.mars.sample.chat.proto.Chat.HistoryRequest(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.accessToken_ = accessToken_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.topic_ = topic_;
+        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
+          to_bitField0_ |= 0x00000004;
+        }
+        result.afterId_ = afterId_;
+        if (((from_bitField0_ & 0x00000008) == 0x00000008)) {
+          to_bitField0_ |= 0x00000008;
+        }
+        result.limit_ = limit_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.tencent.mars.sample.chat.proto.Chat.HistoryRequest) {
+          return mergeFrom((com.tencent.mars.sample.chat.proto.Chat.HistoryRequest)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.tencent.mars.sample.chat.proto.Chat.HistoryRequest other) {
+        if (other == com.tencent.mars.sample.chat.proto.Chat.HistoryRequest.getDefaultInstance()) return this;
+        if (other.hasAccessToken()) {
+          bitField0_ |= 0x00000001;
+          accessToken_ = other.accessToken_;
+          onChanged();
+        }
+        if (other.hasTopic()) {
+          bitField0_ |= 0x00000002;
+          topic_ = other.topic_;
+          onChanged();
+        }
+        if (other.hasAfterId()) {
+          setAfterId(other.getAfterId());
+        }
+        if (other.hasLimit()) {
+          setLimit(other.getLimit());
+        }
+        this.mergeUnknownFields(other.getUnknownFields());
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        if (!hasAccessToken()) {
+          
+          return false;
+        }
+        if (!hasTopic()) {
+          
+          return false;
+        }
+        if (!hasAfterId()) {
+          
+          return false;
+        }
+        if (!hasLimit()) {
+          
+          return false;
+        }
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryRequest parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.tencent.mars.sample.chat.proto.Chat.HistoryRequest) e.getUnfinishedMessage();
+          throw e;
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private java.lang.Object accessToken_ = "";
+      /**
+       * <code>required string access_token = 1;</code>
+       */
+      public boolean hasAccessToken() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>required string access_token = 1;</code>
+       */
+      public java.lang.String getAccessToken() {
+        java.lang.Object ref = accessToken_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            accessToken_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>required string access_token = 1;</code>
+       */
+      public com.google.protobuf.ByteString
+          getAccessTokenBytes() {
+        java.lang.Object ref = accessToken_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          accessToken_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>required string access_token = 1;</code>
+       */
+      public Builder setAccessToken(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        accessToken_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string access_token = 1;</code>
+       */
+      public Builder clearAccessToken() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        accessToken_ = getDefaultInstance().getAccessToken();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string access_token = 1;</code>
+       */
+      public Builder setAccessTokenBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        accessToken_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object topic_ = "";
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public boolean hasTopic() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public java.lang.String getTopic() {
+        java.lang.Object ref = topic_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            topic_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getTopicBytes() {
+        java.lang.Object ref = topic_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          topic_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public Builder setTopic(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        topic_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public Builder clearTopic() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        topic_ = getDefaultInstance().getTopic();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public Builder setTopicBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        topic_ = value;
+        onChanged();
+        return this;
+      }
+
+      private long afterId_ ;
+      /**
+       * <code>required int64 after_id = 3;</code>
+       */
+      public boolean hasAfterId() {
+        return ((bitField0_ & 0x00000004) == 0x00000004);
+      }
+      /**
+       * <code>required int64 after_id = 3;</code>
+       */
+      public long getAfterId() {
+        return afterId_;
+      }
+      /**
+       * <code>required int64 after_id = 3;</code>
+       */
+      public Builder setAfterId(long value) {
+        bitField0_ |= 0x00000004;
+        afterId_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required int64 after_id = 3;</code>
+       */
+      public Builder clearAfterId() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        afterId_ = 0L;
+        onChanged();
+        return this;
+      }
+
+      private int limit_ ;
+      /**
+       * <code>required int32 limit = 4;</code>
+       */
+      public boolean hasLimit() {
+        return ((bitField0_ & 0x00000008) == 0x00000008);
+      }
+      /**
+       * <code>required int32 limit = 4;</code>
+       */
+      public int getLimit() {
+        return limit_;
+      }
+      /**
+       * <code>required int32 limit = 4;</code>
+       */
+      public Builder setLimit(int value) {
+        bitField0_ |= 0x00000008;
+        limit_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required int32 limit = 4;</code>
+       */
+      public Builder clearLimit() {
+        bitField0_ = (bitField0_ & ~0x00000008);
+        limit_ = 0;
+        onChanged();
+        return this;
+      }
+
+      // @@protoc_insertion_point(builder_scope:com.tencent.mars.sample.chat.proto.HistoryRequest)
+    }
+
+    static {
+      defaultInstance = new HistoryRequest(true);
+      defaultInstance.initFields();
+    }
+
+    // @@protoc_insertion_point(class_scope:com.tencent.mars.sample.chat.proto.HistoryRequest)
+  }
+
+  public interface HistoryMessageOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.tencent.mars.sample.chat.proto.HistoryMessage)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>required int64 id = 1;</code>
+     */
+    boolean hasId();
+    /**
+     * <code>required int64 id = 1;</code>
+     */
+    long getId();
+
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    boolean hasTopic();
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    java.lang.String getTopic();
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getTopicBytes();
+
+    /**
+     * <code>required string from = 3;</code>
+     */
+    boolean hasFrom();
+    /**
+     * <code>required string from = 3;</code>
+     */
+    java.lang.String getFrom();
+    /**
+     * <code>required string from = 3;</code>
+     */
+    com.google.protobuf.ByteString
+        getFromBytes();
+
+    /**
+     * <code>required string text = 4;</code>
+     */
+    boolean hasText();
+    /**
+     * <code>required string text = 4;</code>
+     */
+    java.lang.String getText();
+    /**
+     * <code>required string text = 4;</code>
+     */
+    com.google.protobuf.ByteString
+        getTextBytes();
+
+    /**
+     * <code>required int64 time = 5;</code>
+     */
+    boolean hasTime();
+    /**
+     * <code>required int64 time = 5;</code>
+     */
+    long getTime();
+  }
+  /**
+   * Protobuf type {@code com.tencent.mars.sample.chat.proto.HistoryMessage}
+   */
+  public static final class HistoryMessage extends
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:com.tencent.mars.sample.chat.proto.HistoryMessage)
+      HistoryMessageOrBuilder {
+    // Use HistoryMessage.newBuilder() to construct.
+    private HistoryMessage(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      super(builder);
+      this.unknownFields = builder.getUnknownFields();
+    }
+    private HistoryMessage(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+
+    private static final HistoryMessage defaultInstance;
+    public static HistoryMessage getDefaultInstance() {
+      return defaultInstance;
+    }
+
+    public HistoryMessage getDefaultInstanceForType() {
+      return defaultInstance;
+    }
+
+    private final com.google.protobuf.UnknownFieldSet unknownFields;
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+        getUnknownFields() {
+      return this.unknownFields;
+    }
+    private HistoryMessage(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      initFields();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 8: {
+              bitField0_ |= 0x00000001;
+              id_ = input.readInt64();
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              topic_ = bs;
+              break;
+            }
+            case 26: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000004;
+              from_ = bs;
+              break;
+            }
+            case 34: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000008;
+              text_ = bs;
+              break;
+            }
+            case 40: {
+              bitField0_ |= 0x00000010;
+              time_ = input.readInt64();
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e.getMessage()).setUnfinishedMessage(this);
+      } finally {
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.class, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder.class);
+    }
+
+    public static com.google.protobuf.Parser<HistoryMessage> PARSER =
+        new com.google.protobuf.AbstractParser<HistoryMessage>() {
+      public HistoryMessage parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return new HistoryMessage(input, extensionRegistry);
+      }
+    };
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<HistoryMessage> getParserForType() {
+      return PARSER;
+    }
+
+    private int bitField0_;
+    public static final int ID_FIELD_NUMBER = 1;
+    private long id_;
+    /**
+     * <code>required int64 id = 1;</code>
+     */
+    public boolean hasId() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>required int64 id = 1;</code>
+     */
+    public long getId() {
+      return id_;
+    }
+
+    public static final int TOPIC_FIELD_NUMBER = 2;
+    private java.lang.Object topic_;
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    public boolean hasTopic() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    public java.lang.String getTopic() {
+      java.lang.Object ref = topic_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          topic_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string topic = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getTopicBytes() {
+      java.lang.Object ref = topic_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        topic_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int FROM_FIELD_NUMBER = 3;
+    private java.lang.Object from_;
+    /**
+     * <code>required string from = 3;</code>
+     */
+    public boolean hasFrom() {
+      return ((bitField0_ & 0x00000004) == 0x00000004);
+    }
+    /**
+     * <code>required string from = 3;</code>
+     */
+    public java.lang.String getFrom() {
+      java.lang.Object ref = from_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          from_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string from = 3;</code>
+     */
+    public com.google.protobuf.ByteString
+        getFromBytes() {
+      java.lang.Object ref = from_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        from_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int TEXT_FIELD_NUMBER = 4;
+    private java.lang.Object text_;
+    /**
+     * <code>required string text = 4;</code>
+     */
+    public boolean hasText() {
+      return ((bitField0_ & 0x00000008) == 0x00000008);
+    }
+    /**
+     * <code>required string text = 4;</code>
+     */
+    public java.lang.String getText() {
+      java.lang.Object ref = text_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          text_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string text = 4;</code>
+     */
+    public com.google.protobuf.ByteString
+        getTextBytes() {
+      java.lang.Object ref = text_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        text_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int TIME_FIELD_NUMBER = 5;
+    private long time_;
+    /**
+     * <code>required int64 time = 5;</code>
+     */
+    public boolean hasTime() {
+      return ((bitField0_ & 0x00000010) == 0x00000010);
+    }
+    /**
+     * <code>required int64 time = 5;</code>
+     */
+    public long getTime() {
+      return time_;
+    }
+
+    private void initFields() {
+      id_ = 0L;
+      topic_ = "";
+      from_ = "";
+      text_ = "";
+      time_ = 0L;
+    }
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      if (!hasId()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasTopic()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasFrom()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasText()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasTime()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      getSerializedSize();
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        output.writeInt64(1, id_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeBytes(2, getTopicBytes());
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        output.writeBytes(3, getFromBytes());
+      }
+      if (((bitField0_ & 0x00000008) == 0x00000008)) {
+        output.writeBytes(4, getTextBytes());
+      }
+      if (((bitField0_ & 0x00000010) == 0x00000010)) {
+        output.writeInt64(5, time_);
+      }
+      getUnknownFields().writeTo(output);
+    }
+
+    private int memoizedSerializedSize = -1;
+    public int getSerializedSize() {
+      int size = memoizedSerializedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(1, id_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(2, getTopicBytes());
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(3, getFromBytes());
+      }
+      if (((bitField0_ & 0x00000008) == 0x00000008)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(4, getTextBytes());
+      }
+      if (((bitField0_ & 0x00000010) == 0x00000010)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt64Size(5, time_);
+      }
+      size += getUnknownFields().getSerializedSize();
+      memoizedSerializedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    protected java.lang.Object writeReplace()
+        throws java.io.ObjectStreamException {
+      return super.writeReplace();
+    }
+
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+
+    public static Builder newBuilder() { return Builder.create(); }
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder(com.tencent.mars.sample.chat.proto.Chat.HistoryMessage prototype) {
+      return newBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() { return newBuilder(this); }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code com.tencent.mars.sample.chat.proto.HistoryMessage}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:com.tencent.mars.sample.chat.proto.HistoryMessage)
+        com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.class, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder.class);
+      }
+
+      // Construct using com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+        }
+      }
+      private static Builder create() {
+        return new Builder();
+      }
+
+      public Builder clear() {
+        super.clear();
+        id_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000001);
+        topic_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        from_ = "";
+        bitField0_ = (bitField0_ & ~0x00000004);
+        text_ = "";
+        bitField0_ = (bitField0_ & ~0x00000008);
+        time_ = 0L;
+        bitField0_ = (bitField0_ & ~0x00000010);
+        return this;
+      }
+
+      public Builder clone() {
+        return create().mergeFrom(buildPartial());
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_descriptor;
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage getDefaultInstanceForType() {
+        return com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.getDefaultInstance();
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage build() {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryMessage result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage buildPartial() {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryMessage result = new com.tencent.mars.sample.chat.proto.Chat.HistoryMessage(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.id_ = id_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.topic_ = topic_;
+        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
+          to_bitField0_ |= 0x00000004;
+        }
+        result.from_ = from_;
+        if (((from_bitField0_ & 0x00000008) == 0x00000008)) {
+          to_bitField0_ |= 0x00000008;
+        }
+        result.text_ = text_;
+        if (((from_bitField0_ & 0x00000010) == 0x00000010)) {
+          to_bitField0_ |= 0x00000010;
+        }
+        result.time_ = time_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.tencent.mars.sample.chat.proto.Chat.HistoryMessage) {
+          return mergeFrom((com.tencent.mars.sample.chat.proto.Chat.HistoryMessage)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.tencent.mars.sample.chat.proto.Chat.HistoryMessage other) {
+        if (other == com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.getDefaultInstance()) return this;
+        if (other.hasId()) {
+          setId(other.getId());
+        }
+        if (other.hasTopic()) {
+          bitField0_ |= 0x00000002;
+          topic_ = other.topic_;
+          onChanged();
+        }
+        if (other.hasFrom()) {
+          bitField0_ |= 0x00000004;
+          from_ = other.from_;
+          onChanged();
+        }
+        if (other.hasText()) {
+          bitField0_ |= 0x00000008;
+          text_ = other.text_;
+          onChanged();
+        }
+        if (other.hasTime()) {
+          setTime(other.getTime());
+        }
+        this.mergeUnknownFields(other.getUnknownFields());
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        if (!hasId()) {
+          
+          return false;
+        }
+        if (!hasTopic()) {
+          
+          return false;
+        }
+        if (!hasFrom()) {
+          
+          return false;
+        }
+        if (!hasText()) {
+          
+          return false;
+        }
+        if (!hasTime()) {
+          
+          return false;
+        }
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryMessage parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.tencent.mars.sample.chat.proto.Chat.HistoryMessage) e.getUnfinishedMessage();
+          throw e;
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private long id_ ;
+      /**
+       * <code>required int64 id = 1;</code>
+       */
+      public boolean hasId() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>required int64 id = 1;</code>
+       */
+      public long getId() {
+        return id_;
+      }
+      /**
+       * <code>required int64 id = 1;</code>
+       */
+      public Builder setId(long value) {
+        bitField0_ |= 0x00000001;
+        id_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required int64 id = 1;</code>
+       */
+      public Builder clearId() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        id_ = 0L;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object topic_ = "";
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public boolean hasTopic() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public java.lang.String getTopic() {
+        java.lang.Object ref = topic_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            topic_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getTopicBytes() {
+        java.lang.Object ref = topic_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          topic_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public Builder setTopic(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        topic_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public Builder clearTopic() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        topic_ = getDefaultInstance().getTopic();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string topic = 2;</code>
+       */
+      public Builder setTopicBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        topic_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object from_ = "";
+      /**
+       * <code>required string from = 3;</code>
+       */
+      public boolean hasFrom() {
+        return ((bitField0_ & 0x00000004) == 0x00000004);
+      }
+      /**
+       * <code>required string from = 3;</code>
+       */
+      public java.lang.String getFrom() {
+        java.lang.Object ref = from_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            from_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>required string from = 3;</code>
+       */
+      public com.google.protobuf.ByteString
+          getFromBytes() {
+        java.lang.Object ref = from_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          from_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>required string from = 3;</code>
+       */
+      public Builder setFrom(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000004;
+        from_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string from = 3;</code>
+       */
+      public Builder clearFrom() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        from_ = getDefaultInstance().getFrom();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string from = 3;</code>
+       */
+      public Builder setFromBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000004;
+        from_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object text_ = "";
+      /**
+       * <code>required string text = 4;</code>
+       */
+      public boolean hasText() {
+        return ((bitField0_ & 0x00000008) == 0x00000008);
+      }
+      /**
+       * <code>required string text = 4;</code>
+       */
+      public java.lang.String getText() {
+        java.lang.Object ref = text_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            text_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>required string text = 4;</code>
+       */
+      public com.google.protobuf.ByteString
+          getTextBytes() {
+        java.lang.Object ref = text_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          text_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>required string text = 4;</code>
+       */
+      public Builder setText(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000008;
+        text_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string text = 4;</code>
+       */
+      public Builder clearText() {
+        bitField0_ = (bitField0_ & ~0x00000008);
+        text_ = getDefaultInstance().getText();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string text = 4;</code>
+       */
+      public Builder setTextBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000008;
+        text_ = value;
+        onChanged();
+        return this;
+      }
+
+      private long time_ ;
+      /**
+       * <code>required int64 time = 5;</code>
+       */
+      public boolean hasTime() {
+        return ((bitField0_ & 0x00000010) == 0x00000010);
+      }
+      /**
+       * <code>required int64 time = 5;</code>
+       */
+      public long getTime() {
+        return time_;
+      }
+      /**
+       * <code>required int64 time = 5;</code>
+       */
+      public Builder setTime(long value) {
+        bitField0_ |= 0x00000010;
+        time_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required int64 time = 5;</code>
+       */
+      public Builder clearTime() {
+        bitField0_ = (bitField0_ & ~0x00000010);
+        time_ = 0L;
+        onChanged();
+        return this;
+      }
+
+      // @@protoc_insertion_point(builder_scope:com.tencent.mars.sample.chat.proto.HistoryMessage)
+    }
+
+    static {
+      defaultInstance = new HistoryMessage(true);
+      defaultInstance.initFields();
+    }
+
+    // @@protoc_insertion_point(class_scope:com.tencent.mars.sample.chat.proto.HistoryMessage)
+  }
+
+  public interface HistoryResponseOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.tencent.mars.sample.chat.proto.HistoryResponse)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>required int32 err_code = 1;</code>
+     */
+    boolean hasErrCode();
+    /**
+     * <code>required int32 err_code = 1;</code>
+     */
+    int getErrCode();
+
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    java.util.List<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage> 
+        getListList();
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    com.tencent.mars.sample.chat.proto.Chat.HistoryMessage getList(int index);
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    int getListCount();
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    java.util.List<? extends com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder> 
+        getListOrBuilderList();
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder getListOrBuilder(
+        int index);
+
+    /**
+     * <code>optional bool has_more = 3;</code>
+     */
+    boolean hasHasMore();
+    /**
+     * <code>optional bool has_more = 3;</code>
+     */
+    boolean getHasMore();
+  }
+  /**
+   * Protobuf type {@code com.tencent.mars.sample.chat.proto.HistoryResponse}
+   */
+  public static final class HistoryResponse extends
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:com.tencent.mars.sample.chat.proto.HistoryResponse)
+      HistoryResponseOrBuilder {
+    // Use HistoryResponse.newBuilder() to construct.
+    private HistoryResponse(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      super(builder);
+      this.unknownFields = builder.getUnknownFields();
+    }
+    private HistoryResponse(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+
+    private static final HistoryResponse defaultInstance;
+    public static HistoryResponse getDefaultInstance() {
+      return defaultInstance;
+    }
+
+    public HistoryResponse getDefaultInstanceForType() {
+      return defaultInstance;
+    }
+
+    private final com.google.protobuf.UnknownFieldSet unknownFields;
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+        getUnknownFields() {
+      return this.unknownFields;
+    }
+    private HistoryResponse(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      initFields();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 8: {
+              bitField0_ |= 0x00000001;
+              errCode_ = input.readInt32();
+              break;
+            }
+            case 18: {
+              if (!((mutable_bitField0_ & 0x00000002) == 0x00000002)) {
+                list_ = new java.util.ArrayList<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage>();
+                mutable_bitField0_ |= 0x00000002;
+              }
+              list_.add(input.readMessage(com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.PARSER, extensionRegistry));
+              break;
+            }
+            case 24: {
+              bitField0_ |= 0x00000002;
+              hasMore_ = input.readBool();
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e.getMessage()).setUnfinishedMessage(this);
+      } finally {
+        if (((mutable_bitField0_ & 0x00000002) == 0x00000002)) {
+          list_ = java.util.Collections.unmodifiableList(list_);
+        }
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.class, com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.Builder.class);
+    }
+
+    public static com.google.protobuf.Parser<HistoryResponse> PARSER =
+        new com.google.protobuf.AbstractParser<HistoryResponse>() {
+      public HistoryResponse parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return new HistoryResponse(input, extensionRegistry);
+      }
+    };
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<HistoryResponse> getParserForType() {
+      return PARSER;
+    }
+
+    private int bitField0_;
+    public static final int ERR_CODE_FIELD_NUMBER = 1;
+    private int errCode_;
+    /**
+     * <code>required int32 err_code = 1;</code>
+     */
+    public boolean hasErrCode() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>required int32 err_code = 1;</code>
+     */
+    public int getErrCode() {
+      return errCode_;
+    }
+
+    public static final int LIST_FIELD_NUMBER = 2;
+    private java.util.List<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage> list_;
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    public java.util.List<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage> getListList() {
+      return list_;
+    }
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    public java.util.List<? extends com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder> 
+        getListOrBuilderList() {
+      return list_;
+    }
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    public int getListCount() {
+      return list_.size();
+    }
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage getList(int index) {
+      return list_.get(index);
+    }
+    /**
+     * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+     */
+    public com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder getListOrBuilder(
+        int index) {
+      return list_.get(index);
+    }
+
+    public static final int HAS_MORE_FIELD_NUMBER = 3;
+    private boolean hasMore_;
+    /**
+     * <code>optional bool has_more = 3;</code>
+     */
+    public boolean hasHasMore() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>optional bool has_more = 3;</code>
+     */
+    public boolean getHasMore() {
+      return hasMore_;
+    }
+
+    private void initFields() {
+      errCode_ = 0;
+      list_ = java.util.Collections.emptyList();
+      hasMore_ = false;
+    }
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      if (!hasErrCode()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      for (int i = 0; i < getListCount(); i++) {
+        if (!getList(i).isInitialized()) {
+          memoizedIsInitialized = 0;
+          return false;
+        }
+      }
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      getSerializedSize();
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        output.writeInt32(1, errCode_);
+      }
+      for (int i = 0; i < list_.size(); i++) {
+        output.writeMessage(2, list_.get(i));
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeBool(3, hasMore_);
+      }
+      getUnknownFields().writeTo(output);
+    }
+
+    private int memoizedSerializedSize = -1;
+    public int getSerializedSize() {
+      int size = memoizedSerializedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(1, errCode_);
+      }
+      for (int i = 0; i < list_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(2, list_.get(i));
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBoolSize(3, hasMore_);
+      }
+      size += getUnknownFields().getSerializedSize();
+      memoizedSerializedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    protected java.lang.Object writeReplace()
+        throws java.io.ObjectStreamException {
+      return super.writeReplace();
+    }
+
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input, extensionRegistry);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+
+    public static Builder newBuilder() { return Builder.create(); }
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder(com.tencent.mars.sample.chat.proto.Chat.HistoryResponse prototype) {
+      return newBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() { return newBuilder(this); }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code com.tencent.mars.sample.chat.proto.HistoryResponse}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:com.tencent.mars.sample.chat.proto.HistoryResponse)
+        com.tencent.mars.sample.chat.proto.Chat.HistoryResponseOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.class, com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.Builder.class);
+      }
+
+      // Construct using com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+          getListFieldBuilder();
+        }
+      }
+      private static Builder create() {
+        return new Builder();
+      }
+
+      public Builder clear() {
+        super.clear();
+        errCode_ = 0;
+        bitField0_ = (bitField0_ & ~0x00000001);
+        if (listBuilder_ == null) {
+          list_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000002);
+        } else {
+          listBuilder_.clear();
+        }
+        hasMore_ = false;
+        bitField0_ = (bitField0_ & ~0x00000004);
+        return this;
+      }
+
+      public Builder clone() {
+        return create().mergeFrom(buildPartial());
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.tencent.mars.sample.chat.proto.Chat.internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_descriptor;
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryResponse getDefaultInstanceForType() {
+        return com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.getDefaultInstance();
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryResponse build() {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryResponse result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryResponse buildPartial() {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryResponse result = new com.tencent.mars.sample.chat.proto.Chat.HistoryResponse(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.errCode_ = errCode_;
+        if (listBuilder_ == null) {
+          if (((bitField0_ & 0x00000002) == 0x00000002)) {
+            list_ = java.util.Collections.unmodifiableList(list_);
+            bitField0_ = (bitField0_ & ~0x00000002);
+          }
+          result.list_ = list_;
+        } else {
+          result.list_ = listBuilder_.build();
+        }
+        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.hasMore_ = hasMore_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.tencent.mars.sample.chat.proto.Chat.HistoryResponse) {
+          return mergeFrom((com.tencent.mars.sample.chat.proto.Chat.HistoryResponse)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.tencent.mars.sample.chat.proto.Chat.HistoryResponse other) {
+        if (other == com.tencent.mars.sample.chat.proto.Chat.HistoryResponse.getDefaultInstance()) return this;
+        if (other.hasErrCode()) {
+          setErrCode(other.getErrCode());
+        }
+        if (listBuilder_ == null) {
+          if (!other.list_.isEmpty()) {
+            if (list_.isEmpty()) {
+              list_ = other.list_;
+              bitField0_ = (bitField0_ & ~0x00000002);
+            } else {
+              ensureListIsMutable();
+              list_.addAll(other.list_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.list_.isEmpty()) {
+            if (listBuilder_.isEmpty()) {
+              listBuilder_.dispose();
+              listBuilder_ = null;
+              list_ = other.list_;
+              bitField0_ = (bitField0_ & ~0x00000002);
+              listBuilder_ = 
+                com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                   getListFieldBuilder() : null;
+            } else {
+              listBuilder_.addAllMessages(other.list_);
+            }
+          }
+        }
+        if (other.hasHasMore()) {
+          setHasMore(other.getHasMore());
+        }
+        this.mergeUnknownFields(other.getUnknownFields());
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        if (!hasErrCode()) {
+          
+          return false;
+        }
+        for (int i = 0; i < getListCount(); i++) {
+          if (!getList(i).isInitialized()) {
+            
+            return false;
+          }
+        }
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.tencent.mars.sample.chat.proto.Chat.HistoryResponse parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.tencent.mars.sample.chat.proto.Chat.HistoryResponse) e.getUnfinishedMessage();
+          throw e;
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private int errCode_ ;
+      /**
+       * <code>required int32 err_code = 1;</code>
+       */
+      public boolean hasErrCode() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>required int32 err_code = 1;</code>
+       */
+      public int getErrCode() {
+        return errCode_;
+      }
+      /**
+       * <code>required int32 err_code = 1;</code>
+       */
+      public Builder setErrCode(int value) {
+        bitField0_ |= 0x00000001;
+        errCode_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required int32 err_code = 1;</code>
+       */
+      public Builder clearErrCode() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        errCode_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private java.util.List<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage> list_ =
+        java.util.Collections.emptyList();
+      private void ensureListIsMutable() {
+        if (!((bitField0_ & 0x00000002) == 0x00000002)) {
+          list_ = new java.util.ArrayList<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage>(list_);
+          bitField0_ |= 0x00000002;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilder<
+          com.tencent.mars.sample.chat.proto.Chat.HistoryMessage, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder, com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder> listBuilder_;
+
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public java.util.List<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage> getListList() {
+        if (listBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(list_);
+        } else {
+          return listBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public int getListCount() {
+        if (listBuilder_ == null) {
+          return list_.size();
+        } else {
+          return listBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage getList(int index) {
+        if (listBuilder_ == null) {
+          return list_.get(index);
+        } else {
+          return listBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder setList(
+          int index, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage value) {
+        if (listBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureListIsMutable();
+          list_.set(index, value);
+          onChanged();
+        } else {
+          listBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder setList(
+          int index, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder builderForValue) {
+        if (listBuilder_ == null) {
+          ensureListIsMutable();
+          list_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          listBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder addList(com.tencent.mars.sample.chat.proto.Chat.HistoryMessage value) {
+        if (listBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureListIsMutable();
+          list_.add(value);
+          onChanged();
+        } else {
+          listBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder addList(
+          int index, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage value) {
+        if (listBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureListIsMutable();
+          list_.add(index, value);
+          onChanged();
+        } else {
+          listBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder addList(
+          com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder builderForValue) {
+        if (listBuilder_ == null) {
+          ensureListIsMutable();
+          list_.add(builderForValue.build());
+          onChanged();
+        } else {
+          listBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder addList(
+          int index, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder builderForValue) {
+        if (listBuilder_ == null) {
+          ensureListIsMutable();
+          list_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          listBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder addAllList(
+          java.lang.Iterable<? extends com.tencent.mars.sample.chat.proto.Chat.HistoryMessage> values) {
+        if (listBuilder_ == null) {
+          ensureListIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, list_);
+          onChanged();
+        } else {
+          listBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder clearList() {
+        if (listBuilder_ == null) {
+          list_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000002);
+          onChanged();
+        } else {
+          listBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public Builder removeList(int index) {
+        if (listBuilder_ == null) {
+          ensureListIsMutable();
+          list_.remove(index);
+          onChanged();
+        } else {
+          listBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder getListBuilder(
+          int index) {
+        return getListFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder getListOrBuilder(
+          int index) {
+        if (listBuilder_ == null) {
+          return list_.get(index);  } else {
+          return listBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public java.util.List<? extends com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder> 
+           getListOrBuilderList() {
+        if (listBuilder_ != null) {
+          return listBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(list_);
+        }
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder addListBuilder() {
+        return getListFieldBuilder().addBuilder(
+            com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder addListBuilder(
+          int index) {
+        return getListFieldBuilder().addBuilder(
+            index, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .com.tencent.mars.sample.chat.proto.HistoryMessage list = 2;</code>
+       */
+      public java.util.List<com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder> 
+           getListBuilderList() {
+        return getListFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilder<
+          com.tencent.mars.sample.chat.proto.Chat.HistoryMessage, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder, com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder> 
+          getListFieldBuilder() {
+        if (listBuilder_ == null) {
+          listBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+              com.tencent.mars.sample.chat.proto.Chat.HistoryMessage, com.tencent.mars.sample.chat.proto.Chat.HistoryMessage.Builder, com.tencent.mars.sample.chat.proto.Chat.HistoryMessageOrBuilder>(
+                  list_,
+                  ((bitField0_ & 0x00000002) == 0x00000002),
+                  getParentForChildren(),
+                  isClean());
+          list_ = null;
+        }
+        return listBuilder_;
+      }
+
+      private boolean hasMore_ ;
+      /**
+       * <code>optional bool has_more = 3;</code>
+       */
+      public boolean hasHasMore() {
+        return ((bitField0_ & 0x00000004) == 0x00000004);
+      }
+      /**
+       * <code>optional bool has_more = 3;</code>
+       */
+      public boolean getHasMore() {
+        return hasMore_;
+      }
+      /**
+       * <code>optional bool has_more = 3;</code>
+       */
+      public Builder setHasMore(boolean value) {
+        bitField0_ |= 0x00000004;
+        hasMore_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional bool has_more = 3;</code>
+       */
+      public Builder clearHasMore() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        hasMore_ = false;
+        onChanged();
+        return this;
+      }
+
+      // @@protoc_insertion_point(builder_scope:com.tencent.mars.sample.chat.proto.HistoryResponse)
+    }
+
+    static {
+      defaultInstance = new HistoryResponse(true);
+      defaultInstance.initFields();
+    }
+
+    // @@protoc_insertion_point(class_scope:com.tencent.mars.sample.chat.proto.HistoryResponse)
   }
 
   private static final com.google.protobuf.Descriptors.Descriptor
@@ -2318,6 +5176,21 @@ public final class Chat {
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_com_tencent_mars_sample_chat_proto_SendMessageResponse_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_descriptor;
+  private static
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_descriptor;
+  private static
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_descriptor;
+  private static
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -2330,11 +5203,20 @@ public final class Chat {
       "\n\nchat.proto\022\"com.tencent.mars.sample.ch" +
       "at.proto\"a\n\022SendMessageRequest\022\024\n\014access" +
       "_token\030\001 \002(\t\022\014\n\004from\030\002 \002(\t\022\n\n\002to\030\003 \002(\t\022\014" +
-      "\n\004text\030\004 \002(\t\022\r\n\005topic\030\005 \002(\t\"\245\001\n\023SendMess" +
+      "\n\004text\030\004 \002(\t\022\r\n\005topic\030\005 \002(\t\"\303\001\n\023SendMess" +
       "ageResponse\022\020\n\010err_code\030\001 \002(\005\022\017\n\007err_msg" +
       "\030\002 \002(\t\022\014\n\004from\030\003 \002(\t\022\014\n\004text\030\004 \002(\t\022\r\n\005to" +
-      "pic\030\005 \002(\t\"@\n\005Error\022\n\n\006ERR_OK\020\000\022\024\n\007ERR_SY" +
-      "S\020\377\377\377\377\377\377\377\377\377\001\022\025\n\010ERR_AUTH\020\376\377\377\377\377\377\377\377\377\001"
+      "pic\030\005 \002(\t\022\016\n\006msg_id\030\006 \001(\003\022\014\n\004time\030\007 \001(\003\"" +
+      "@\n\005Error\022\n\n\006ERR_OK\020\000\022\024\n\007ERR_SYS\020\377\377\377\377\377\377\377\377" +
+      "\377\001\022\025\n\010ERR_AUTH\020\376\377\377\377\377\377\377\377\377\001\"V\n\016HistoryRequ" +
+      "est\022\024\n\014access_token\030\001 \002(\t\022\r\n\005topic\030\002 \002(\t",
+      "\022\020\n\010after_id\030\003 \002(\003\022\r\n\005limit\030\004 \002(\005\"U\n\016His" +
+      "toryMessage\022\n\n\002id\030\001 \002(\003\022\r\n\005topic\030\002 \002(\t\022\014" +
+      "\n\004from\030\003 \002(\t\022\014\n\004text\030\004 \002(\t\022\014\n\004time\030\005 \002(\003" +
+      "\"w\n\017HistoryResponse\022\020\n\010err_code\030\001 \002(\005\022@\n" +
+      "\004list\030\002 \003(\01322.com.tencent.mars.sample.ch" +
+      "at.proto.HistoryMessage\022\020\n\010has_more\030\003 \001(" +
+      "\010"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -2359,7 +5241,25 @@ public final class Chat {
     internal_static_com_tencent_mars_sample_chat_proto_SendMessageResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_tencent_mars_sample_chat_proto_SendMessageResponse_descriptor,
-        new java.lang.String[] { "ErrCode", "ErrMsg", "From", "Text", "Topic", });
+        new java.lang.String[] { "ErrCode", "ErrMsg", "From", "Text", "Topic", "MsgId", "Time", });
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_descriptor =
+      getDescriptor().getMessageTypes().get(2);
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_com_tencent_mars_sample_chat_proto_HistoryRequest_descriptor,
+        new java.lang.String[] { "AccessToken", "Topic", "AfterId", "Limit", });
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_descriptor =
+      getDescriptor().getMessageTypes().get(3);
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_com_tencent_mars_sample_chat_proto_HistoryMessage_descriptor,
+        new java.lang.String[] { "Id", "Topic", "From", "Text", "Time", });
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_descriptor =
+      getDescriptor().getMessageTypes().get(4);
+    internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_com_tencent_mars_sample_chat_proto_HistoryResponse_descriptor,
+        new java.lang.String[] { "ErrCode", "List", "HasMore", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

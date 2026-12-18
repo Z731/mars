@@ -116,7 +116,14 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 - 登录令牌只保存在内存，服务端用户和令牌也只在内存里，服务端重启后都会丢失；令牌失效时订阅页会提示重新登录。**必须先登录才能使用**：App 启动后没有令牌会先进入登录页，登录成功才进入话题列表和其他功能，在登录页按返回会退出 App；服务端也校验令牌——`/mars/getconvlist` 和 `/mars/sendmessage` 没有有效令牌时返回 ERR_AUTH(-2)（话题列表为空，消息不会转发），App 收到后清除令牌并要求重新登录（例如服务端重启后）。问候、大包、连接页和 `/mars/hello*` 服务端接口不校验令牌，只受 App 登录门禁约束。
 - 加入/离开话题属于“当前长连接”：服务端让每个新连接默认订阅全部话题，所以 App 在长连接重连后会重新对已退订的话题发送离开请求。
 - 密码在服务端以 SHA-256 摘要保存（无盐），仅用于示例；不要把这套机制用于真实账号。
-- 聊天记录保存在本机 SQLite（`chat.db`，`chat/ChatStore`）：发出和收到的消息都会保存，进入话题时加载该话题最近 500 条；送达状态和耗时也会保存。上次退出时仍是“发送中”的消息会显示为“发送失败”。话题页菜单“清空聊天记录”只删除当前话题。聊天记录是明文存储，且不随服务端数据同步。
+- 聊天记录保存在本机 SQLite（`chat.db`，`chat/ChatStore`）：发出和收到的消息都会保存，进入话题时加载该话题最近 500 条；送达状态和耗时也会保存。上次退出时仍是“发送中”的消息会显示为“发送失败”。话题页菜单“清空聊天记录”只删除当前话题。聊天记录是明文存储。
+
+卸载 App 后记录不会丢，有两条恢复途径，登录后自动合并、按服务端消息 id 或“话题+发送者+时间+内容”去重：
+- 手机本地备份：每次记录变化后约 1 秒，全部记录写入公共目录 `Documents/MarsChat/chat-backup.json`（JSON 明文，先写临时文件再改名）；重装后首次进入话题页时合并回本地库。需要存储权限（启动时申请）；没有权限就不备份、不恢复。Android 10 以上若系统不让重装后的 App 读取旧文件，这一路会失效，此时靠服务端同步。
+- 服务端同步：服务端把每条消息保存到 `~/.mars-sample/history.log`（可用 `-Dmars.data.dir` 修改），并给每条消息一个递增 id；新接口 `/mars/history` 按 id 增量拉取，登录成功后自动同步全部话题，换手机或重装都能找回。服务端不区分谁能看哪个话题，登录用户能拉到所有话题的全部消息。
+
+注意：服务端现在会保存聊天内容（之前是不保存），历史文件是明文；话题页的提示框已同步改写。
+
 - UI 自动化测试：`ApiFeaturesUiTest`（UI Automator）和 `ChatStoreTest`（本地存储）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
 - 同时只有一个 App 在前台时测试才稳定；真机上其他应用抢占前台会打断自动化操作。
 

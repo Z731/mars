@@ -22,6 +22,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.tencent.mars.sample.SampleApplicaton;
 import com.tencent.mars.sample.utils.Constants;
@@ -42,12 +44,19 @@ public class ChatDataCore extends Observable {
     private BroadcastReceiver receiver = new RecvMessageReceiver();
     private ConcurrentHashMap<String, List<ChatMsgEntity>> dataArrays = new ConcurrentHashMap<>();
     private final ChatStore store = new ChatStore(SampleApplicaton.getContext());
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     public static ChatDataCore getInstance() {
         return inst;
     }
 
     public ChatDataCore() {
+        store.setChangeListener(new Runnable() {
+            @Override
+            public void run() {
+                ChatBackup.schedule();
+            }
+        });
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(Constants.PUSHACTION);
         SampleApplicaton.getContext().registerReceiver(receiver, intentFilter);
@@ -66,6 +75,23 @@ public class ChatDataCore extends Observable {
         }
 
         return dataArrays.get(topic);
+    }
+
+    /** Drops the cached lists so topics are read from the database again, e.g. after a restore. */
+    public void reloadFromStore() {
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                synchronized (ChatDataCore.this) {
+                    for (java.util.Map.Entry<String, List<ChatMsgEntity>> e : dataArrays.entrySet()) {
+                        List<ChatMsgEntity> list = e.getValue();
+                        list.clear();
+                        list.addAll(store.load(e.getKey()));
+                    }
+                }
+                notifyDataChanged();
+            }
+        });
     }
 
     public ChatStore getStore() {
@@ -103,8 +129,53 @@ public class ChatDataCore extends Observable {
      * @return 当前时间
      */
     public static String getDate() {
+        return formatTime(System.currentTimeMillis());
+    }
+
+    public static String formatTime(long millis) {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
-        return format.format(new Date());
+        return format.format(new Date(millis));
+    }
+
+    /**
+     * Adds a message that came from the server, either pushed or pulled by the history sync.
+     * A message that is already in the list or database (same server id) is ignored.
+     */
+    public void addReceived(final String topic, final ChatMsgEntity entity) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    addReceived(topic, entity);
+                }
+            });
+            return;
+        }
+
+        if (entity.getServerId() > 0) {
+            store.mergeSyncedAsync(topic, entity);
+            List<ChatMsgEntity> loaded = dataArrays.get(topic);
+            if (loaded != null) {
+                for (ChatMsgEntity e : loaded) {
+                    if (e.getServerId() == entity.getServerId()) {
+                        return;
+                    }
+                    // A record from before server ids existed: the database adopts the id, so do not show it twice.
+                    if (e.getServerId() == 0 && e.getMessage().equals(entity.getMessage())
+                            && String.valueOf(e.getName()).equals(entity.getName())) {
+                        e.setServerId(entity.getServerId());
+                        return;
+                    }
+                }
+                loaded.add(entity);
+                notifyDataChanged();
+            }
+            return;
+        }
+
+        getTopicDatas(topic).add(entity);
+        store.insertAsync(topic, entity);
+        notifyDataChanged();
     }
 
     private class RecvMessageReceiver extends BroadcastReceiver {
@@ -117,19 +188,16 @@ public class ChatDataCore extends Observable {
                 String topic = intent.getStringExtra("msgtopic");
                 String from = intent.getStringExtra("msgfrom");
                 String text = intent.getStringExtra("msgcontent");
+                long msgId = intent.getLongExtra("msgid", 0);
+                long time = intent.getLongExtra("msgtime", 0);
 
-                synchronized (ChatDataCore.this) {
-                    ChatMsgEntity entity = new ChatMsgEntity();
-                    entity.setName(from);
-                    entity.setDate(getDate());
-                    entity.setMessage(text);
-                    entity.setMsgType(true);
-                    getTopicDatas(topic).add(entity);
-                    store.insertAsync(topic, entity);
-                }
-
-                setChanged();
-                notifyObservers();
+                ChatMsgEntity entity = new ChatMsgEntity();
+                entity.setName(from);
+                entity.setDate(time > 0 ? formatTime(time) : getDate());
+                entity.setMessage(text);
+                entity.setMsgType(true);
+                entity.setServerId(msgId);
+                addReceived(topic, entity);
             }
 
         }
