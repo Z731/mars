@@ -14,11 +14,12 @@
 
 [MainActivity.java](app/src/main/java/com/tencent/mars/xlogsample/MainActivity.java) 是示例的唯一入口。
 
-启动时执行以下配置：
+启动时先申请存储权限（`WRITE_EXTERNAL_STORAGE`），拿到结果后再执行以下配置；Android 6 及以上没有授权时公共目录建不出来，日志文件就写不出来：
 
 ```java
-String logPath = Environment.getExternalStorageDirectory().getPath()
-        + "/logsample/xlog";
+String logPath = granted
+        ? Environment.getExternalStorageDirectory().getPath() + "/logsample/xlog"
+        : getFilesDir().getPath() + "/xlog";
 
 Xlog xlog = new Xlog();
 Log.setLogImp(xlog);
@@ -37,11 +38,11 @@ Log.appenderOpen(
 
 | 配置项 | 倾向 |
 | --- | --- |
-| 日志目录 | `/sdcard/logsample/xlog` |
+| 日志目录 | 已授权：`/sdcard/logsample/xlog`；拒绝授权：应用私有目录 `files/xlog`（不需要权限） |
 | 最低文件日志级别 | `DEBUG` |
 | 写入模式 | 异步 |
 | 日志文件名前缀 | `LOGSAMPLE` |
-| 控制台日志 | 开启 |
+| 控制台日志 | 开启（xlog 的控制台输出要经过 appender，所以拒绝权限时 appender 也照常打开） |
 
 ## JNI 与 Native 日志
 

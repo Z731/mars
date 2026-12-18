@@ -14,7 +14,12 @@
 
 package com.tencent.mars.xlogsample;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Environment;
+import android.support.annotation.NonNull;
+import android.support.v4.app.ActivityCompat;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.widget.TextView;
@@ -24,19 +29,49 @@ import com.tencent.mars.xlog.Log;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final int REQUEST_STORAGE = 1;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        String logPath = Environment.getExternalStorageDirectory().getPath() + "/logsample/xlog";
+        // Since Android 6 the file log directory can only be created after the user granted storage access.
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED) {
+            startSample(true);
+        } else {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQUEST_STORAGE);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_STORAGE) {
+            startSample(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+        }
+    }
+
+    /**
+     * @param publicDir true writes the log to /sdcard/logsample/xlog (needs storage access); false falls back to
+     *                  the app's private directory. The appender is opened either way, because xlog also needs it
+     *                  to print to the console.
+     */
+    private void startSample(boolean publicDir) {
+        String logPath = publicDir
+                ? Environment.getExternalStorageDirectory().getPath() + "/logsample/xlog"
+                : getFilesDir().getPath() + "/xlog";
         Xlog xlog = new Xlog();
         Log.setLogImp(xlog);
         Log.setConsoleLogOpen(true);
         Log.appenderOpen(Xlog.LEVEL_DEBUG, Xlog.AppednerModeAsync, "", logPath, "LOGSAMPLE", 0);
 
         TextView tv = (TextView) findViewById(R.id.sample_text);
-        tv.setText(stringFromJNI());
+        tv.setText(stringFromJNI() + "\n" + (publicDir
+                ? "日志文件目录: " + logPath
+                : "没有存储权限，日志文件写到应用私有目录: " + logPath));
     }
 
     /**
