@@ -41,6 +41,7 @@ public class ChatDataCore extends Observable {
 
     private BroadcastReceiver receiver = new RecvMessageReceiver();
     private ConcurrentHashMap<String, List<ChatMsgEntity>> dataArrays = new ConcurrentHashMap<>();
+    private final ChatStore store = new ChatStore(SampleApplicaton.getContext());
 
     public static ChatDataCore getInstance() {
         return inst;
@@ -60,11 +61,28 @@ public class ChatDataCore extends Observable {
     public List<ChatMsgEntity> getTopicDatas(String topic) {
         synchronized (this) {
             if (!dataArrays.containsKey(topic)) {
-                dataArrays.put(topic, new ArrayList<ChatMsgEntity>());
+                dataArrays.put(topic, new ArrayList<ChatMsgEntity>(store.load(topic)));
             }
         }
 
         return dataArrays.get(topic);
+    }
+
+    public ChatStore getStore() {
+        return store;
+    }
+
+    /** 消息的送达状态变化后调用，把新状态写入本地存储并刷新界面。 */
+    public void saveStatus(ChatMsgEntity entity) {
+        store.updateStatusAsync(entity);
+        notifyDataChanged();
+    }
+
+    /** 清空某个话题的聊天记录，内存与本地存储一起清。 */
+    public void clearTopic(String topic) {
+        getTopicDatas(topic).clear();
+        store.clearTopicAsync(topic);
+        notifyDataChanged();
     }
 
     public void notifyDataChanged() {
@@ -74,6 +92,7 @@ public class ChatDataCore extends Observable {
 
     public void addData(String topic, ChatMsgEntity entity) {
         getTopicDatas(topic).add(entity);
+        store.insertAsync(topic, entity);
         setChanged();
         notifyObservers();
     }
@@ -99,17 +118,14 @@ public class ChatDataCore extends Observable {
                 String from = intent.getStringExtra("msgfrom");
                 String text = intent.getStringExtra("msgcontent");
 
-                synchronized (this) {
-                    if (!dataArrays.containsKey(topic)) {
-                        dataArrays.put(topic, new ArrayList<ChatMsgEntity>());
-                    }
-
+                synchronized (ChatDataCore.this) {
                     ChatMsgEntity entity = new ChatMsgEntity();
                     entity.setName(from);
                     entity.setDate(getDate());
                     entity.setMessage(text);
                     entity.setMsgType(true);
-                    dataArrays.get(topic).add(entity);
+                    getTopicDatas(topic).add(entity);
+                    store.insertAsync(topic, entity);
                 }
 
                 setChanged();

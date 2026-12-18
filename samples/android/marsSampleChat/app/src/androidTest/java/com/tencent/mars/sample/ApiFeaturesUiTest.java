@@ -17,6 +17,12 @@ import org.junit.runner.RunWith;
 
 import java.util.regex.Pattern;
 
+import com.tencent.mars.sample.chat.ChatDataCore;
+import com.tencent.mars.sample.chat.ChatMsgEntity;
+import com.tencent.mars.sample.chat.ChatStore;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -231,8 +237,7 @@ public class ApiFeaturesUiTest {
         waitFor(res("conn_ping").enabled(true), SHORT_WAIT);
     }
 
-    @Test
-    public void sendMessage_showsDeliveredStatus() {
+    private void enterStnDiscussAndClearHistory() {
         waitForTopics();
         click(By.text("STN Discuss"));
 
@@ -246,12 +251,19 @@ public class ApiFeaturesUiTest {
             click(By.text("确定"));
         }
 
-        // A busy sample server can answer after Mars' 12 s first-package timeout, which the app
-        // correctly reports as a failure. Retry a few times, but still require a delivered message.
-        boolean delivered = false;
-        for (int attempt = 1; attempt <= SEND_ATTEMPTS && !delivered; attempt++) {
+        // Chat history is persisted, so start from an empty list to keep status positions stable.
+        openMenuItem("清空聊天记录");
+        click(By.text("清空"));
+        waitFor(res("et_sendmessage"), SHORT_WAIT);
+    }
+
+    // A busy sample server can answer after Mars' 12 s first-package timeout, which the app
+    // correctly reports as a failure. Retry a few times, but still require a delivered message.
+    private String sendUntilDelivered() {
+        for (int attempt = 1; attempt <= SEND_ATTEMPTS; attempt++) {
+            String text = "ui-test-" + attempt + "-" + System.currentTimeMillis();
             UiObject2 input = waitFor(res("et_sendmessage"), SHORT_WAIT);
-            input.setText("ui-test-" + attempt + "-" + System.currentTimeMillis());
+            input.setText(text);
             click(res("btn_send"));
 
             // Statuses of earlier attempts stay on screen, so look at the newest one.
@@ -259,19 +271,54 @@ public class ApiFeaturesUiTest {
             while (System.currentTimeMillis() < deadline) {
                 java.util.List<UiObject2> statuses = device.findObjects(By.res(PKG, "tv_status"));
                 if (statuses.size() >= attempt) {
-                    String text = statuses.get(attempt - 1).getText();
-                    if (text != null && text.contains("已送达")) {
-                        delivered = true;
-                        break;
+                    String status = statuses.get(attempt - 1).getText();
+                    if (status != null && status.contains("已送达")) {
+                        return text;
                     }
-                    if (text != null && text.contains("发送失败")) {
+                    if (status != null && status.contains("发送失败")) {
                         break;
                     }
                 }
                 device.waitForIdle(500);
             }
         }
+        return null;
+    }
 
-        assertTrue("message was not delivered in " + SEND_ATTEMPTS + " attempts", delivered);
+    @Test
+    public void sendMessage_showsDeliveredStatus() {
+        enterStnDiscussAndClearHistory();
+        assertNotNull("message was not delivered in " + SEND_ATTEMPTS + " attempts", sendUntilDelivered());
+    }
+
+    @Test
+    public void chatHistory_isSavedLocallyAndCanBeCleared() throws Exception {
+        enterStnDiscussAndClearHistory();
+        String text = sendUntilDelivered();
+        assertNotNull("message was not delivered in " + SEND_ATTEMPTS + " attempts", text);
+
+        // A fresh store reads the database directly, so this proves the message really was saved.
+        ChatStore store = ChatDataCore.getInstance().getStore();
+        assertTrue(store.awaitWrites(SHORT_WAIT));
+        boolean found = false;
+        for (ChatMsgEntity e : new ChatStore(InstrumentationRegistry.getTargetContext()).load("0")) {
+            if (text.equals(e.getMessage())) {
+                found = true;
+                assertEquals(ChatMsgEntity.STATUS_DELIVERED, e.getStatus());
+                assertFalse(e.getMsgType());
+            }
+        }
+        assertTrue("sent message missing from the local database", found);
+
+        openMenuItem("清空聊天记录");
+        click(By.text("清空"));
+        // The click is handled asynchronously by the app, so poll until the deletion lands.
+        int remaining = -1;
+        long deadline = System.currentTimeMillis() + SHORT_WAIT;
+        while (remaining != 0 && System.currentTimeMillis() < deadline) {
+            assertTrue(store.awaitWrites(SHORT_WAIT));
+            remaining = new ChatStore(InstrumentationRegistry.getTargetContext()).load("0").size();
+        }
+        assertEquals(0, remaining);
     }
 }

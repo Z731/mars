@@ -24,6 +24,8 @@ import android.support.v7.widget.Toolbar;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.WindowManager;
@@ -172,6 +174,30 @@ public class ChatActivity extends AppCompatActivity implements Observer {
     }
 
     @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.chat, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_clear_history) {
+            new AlertDialog.Builder(this)
+                    .setTitle("清空聊天记录")
+                    .setMessage("删除本机保存的该话题全部聊天记录？")
+                    .setPositiveButton("清空", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            ChatDataCore.getInstance().clearTopic(topicName);
+                        }
+                    })
+                    .setNegativeButton("取消", null).show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
     public void update(Observable o, Object arg) {
         adapter.notifyDataSetChanged();
         listView.setSelection(listView.getCount() - 1);
@@ -209,7 +235,7 @@ public class ChatActivity extends AppCompatActivity implements Observer {
                     public void run() {
                         entity.setStatus(ChatMsgEntity.STATUS_DELIVERED);
                         entity.setCostMs(SystemClock.elapsedRealtime() - sendTime);
-                        ChatDataCore.getInstance().notifyDataChanged();
+                        ChatDataCore.getInstance().saveStatus(entity);
                     }
 
                 }).onError(new Runnable() {
@@ -217,7 +243,7 @@ public class ChatActivity extends AppCompatActivity implements Observer {
                     @Override
                     public void run() {
                         entity.setStatus(ChatMsgEntity.STATUS_FAILED);
-                        ChatDataCore.getInstance().notifyDataChanged();
+                        ChatDataCore.getInstance().saveStatus(entity);
                     }
 
                 }));

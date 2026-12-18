@@ -116,7 +116,8 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 - 登录令牌只保存在内存，服务端用户和令牌也只在内存里，服务端重启后都会丢失；令牌失效时订阅页会提示重新登录。聊天发送和话题列表不强制登录，已登录时聊天会带上令牌。
 - 加入/离开话题属于“当前长连接”：服务端让每个新连接默认订阅全部话题，所以 App 在长连接重连后会重新对已退订的话题发送离开请求。
 - 密码在服务端以 SHA-256 摘要保存（无盐），仅用于示例；不要把这套机制用于真实账号。
-- UI 自动化测试：`ApiFeaturesUiTest`（UI Automator，6 项）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
+- 聊天记录保存在本机 SQLite（`chat.db`，`chat/ChatStore`）：发出和收到的消息都会保存，进入话题时加载该话题最近 500 条；送达状态和耗时也会保存。上次退出时仍是“发送中”的消息会显示为“发送失败”。话题页菜单“清空聊天记录”只删除当前话题。聊天记录是明文存储，且不随服务端数据同步。
+- UI 自动化测试：`ApiFeaturesUiTest`（UI Automator）和 `ChatStoreTest`（本地存储）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
 - 同时只有一个 App 在前台时测试才稳定；真机上其他应用抢占前台会打断自动化操作。
 
 ## 会话列表流程

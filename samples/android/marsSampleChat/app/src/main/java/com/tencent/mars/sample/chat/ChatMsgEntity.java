@@ -32,6 +32,7 @@ public class ChatMsgEntity {
 
     private int status = STATUS_NONE;// 发送消息的送达状态
     private long costMs;// 从发送到收到服务端回执的耗时
+    private volatile long id;// 本地数据库行 id，0 表示尚未保存
 
     public String getName() {
         return name;
@@ -79,6 +80,14 @@ public class ChatMsgEntity {
 
     public void setCostMs(long costMs) {
         this.costMs = costMs;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 
     public ChatMsgEntity() {
