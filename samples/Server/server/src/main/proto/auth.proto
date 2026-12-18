@@ -1,0 +1,25 @@
+package com.tencent.mars.sample.chat.proto;
+
+
+// First login with an unknown user registers it; later logins must use the same password.
+message AuthRequest {
+    required string user = 1;
+    required string password = 2;
+}
+
+
+message AuthResponse {
+
+    enum Error {
+        ERR_OK = 0;
+        ERR_SYS = -1;
+        ERR_BAD_PASSWORD = -2;
+        ERR_BAD_PARAM = -3;
+    }
+
+    required int32 err_code = 1;
+    required string err_msg = 2;
+    optional string access_token = 3;
+    // True when this login created the user.
+    optional bool registered = 4;
+}

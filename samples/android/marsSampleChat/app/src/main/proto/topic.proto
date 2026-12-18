@@ -3,6 +3,8 @@ package com.tencent.mars.sample.chat.proto;
 
 message TopicRequest {
     required string topic = 1;
+    // Token issued by /mars/auth; required to join or leave a topic.
+    optional string access_token = 2;
 }
 
 
@@ -11,6 +13,8 @@ message TopicResponse {
     enum Error {
         ERR_OK = 0;
         ERR_SYS = -1;
+        ERR_AUTH = -2;
+        ERR_NO_TOPIC = -3;
     }
 
     required int32 err_code = 1;

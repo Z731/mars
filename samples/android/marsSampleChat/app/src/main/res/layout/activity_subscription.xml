@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="接口 /mars/jointopic（CmdID 5）与 /mars/lefttopic（CmdID 7）：只对当前长连接生效，需要先登录。退订后，该话题的新消息不再推送给本机；新连接默认订阅全部话题，App 会在重连后自动恢复退订状态。"
+            android:textColor="@color/colorGray"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/sub_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/colorBlack"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/sub_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/sub_refresh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="重新加载话题" />
+
+        <TextView
+            android:id="@+id/sub_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:textColor="@color/colorBlack"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

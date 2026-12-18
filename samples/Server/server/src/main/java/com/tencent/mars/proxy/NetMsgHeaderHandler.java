@@ -17,6 +17,7 @@ package com.tencent.mars.proxy;
 import com.tencent.mars.logicserver.ProxySession;
 import com.tencent.mars.logicserver.TopicChats;
 import com.tencent.mars.sample.chat.proto.Chat;
+import com.tencent.mars.sample.chat.proto.Topic;
 import com.tencent.mars.sample.proto.Main;
 import com.tencent.mars.utils.LogUtils;
 
@@ -56,6 +57,9 @@ public class NetMsgHeaderHandler extends ChannelInboundHandlerAdapter {
         CMD_PATH_MAP.put(Main.CmdID.CMD_ID_HELLO_VALUE, "mars/hello");
         CMD_PATH_MAP.put(Main.CmdID.CMD_ID_SEND_MESSAGE_VALUE, "/mars/sendmessage");
         CMD_PATH_MAP.put(Main.CmdID.CMD_ID_HELLO2_VALUE, "/mars/hello2");
+        CMD_PATH_MAP.put(Main.CmdID.CMD_ID_AUTH_VALUE, "/mars/auth");
+        CMD_PATH_MAP.put(Main.CmdID.CMD_ID_JOINTOPIC_VALUE, "/mars/jointopic");
+        CMD_PATH_MAP.put(Main.CmdID.CMD_ID_LEFTTOPIC_VALUE, "/mars/lefttopic");
     }
 
     private ConcurrentHashMap<ChannelHandlerContext, Long> linkTimeout = new ConcurrentHashMap<>();
@@ -147,6 +151,15 @@ public class NetMsgHeaderHandler extends ChannelInboundHandlerAdapter {
 
                     }
                     break;
+                case Main.CmdID.CMD_ID_AUTH_VALUE:
+                    forward(ctx, msgXp, webCgi, false, false);
+                    break;
+                case Main.CmdID.CMD_ID_JOINTOPIC_VALUE:
+                    forward(ctx, msgXp, webCgi, true, true);
+                    break;
+                case Main.CmdID.CMD_ID_LEFTTOPIC_VALUE:
+                    forward(ctx, msgXp, webCgi, true, false);
+                    break;
                 case NetMsgHeader.CMDID_NOOPING:
                     byte[] respBuf = msgXp.encode();
                     logger.info(LogUtils.format("client resp, cmdId=%d, seq=%d, resp.len=%d", msgXp.cmdId, msgXp.seq, msgXp.body == null ? 0 : msgXp.body.length));
@@ -168,6 +181,41 @@ public class NetMsgHeaderHandler extends ChannelInboundHandlerAdapter {
         // Close the connection when an exception is raised.
         cause.printStackTrace();
         ctx.close();
+    }
+
+    /**
+     * Forwards a request to the web server and writes the answer back. For join/leave the web server only
+     * validates, so the subscription of this connection is changed here once it answered OK.
+     */
+    private void forward(ChannelHandlerContext ctx, NetMsgHeader msgXp, String webCgi,
+                         boolean topicCommand, boolean join) throws Exception {
+        String topic = null;
+        if (topicCommand) {
+            topic = Topic.TopicRequest.parseFrom(msgXp.body).getTopic();
+        }
+
+        InputStream requestData = new ByteArrayInputStream(msgXp.body);
+        InputStream responseData = doHttpRequest(webCgi, requestData);
+        IOUtils.closeQuietly(requestData);
+        if (responseData == null) {
+            return;
+        }
+
+        msgXp.body = IOUtils.toByteArray(responseData);
+        IOUtils.closeQuietly(responseData);
+
+        if (topicCommand
+                && Topic.TopicResponse.parseFrom(msgXp.body).getErrCode() == Topic.TopicResponse.Error.ERR_OK_VALUE) {
+            if (join) {
+                TopicChats.getInstance().joinTopic(ctx, topic);
+            } else {
+                TopicChats.getInstance().leftTopic(ctx, topic);
+            }
+        }
+
+        byte[] respBuf = msgXp.encode();
+        logger.info(LogUtils.format("client resp, cmdId=%d, seq=%d, resp.len=%d", msgXp.cmdId, msgXp.seq, msgXp.body.length));
+        ctx.writeAndFlush(ctx.alloc().buffer().writeBytes(respBuf));
     }
 
     /**

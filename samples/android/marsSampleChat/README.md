@@ -103,6 +103,8 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 | `/mars/hello` | 1 | 问候：可选短连接或长连接，显示 retcode、errmsg 和耗时，保留最近 10 条记录 | 菜单“问候 Hello” |
 | `/mars/hello2` | 8 | 大包传输：普通 / 64KB / 128KB 响应，可选短连接或长连接，次数 1 / 10 / 50 / 100，显示成功率、平均和最小/最大耗时 | 菜单“大包传输 Hello2” |
 | 长连接状态与推送 | 10001 / 10003 | “连接与推送”页：网络与长连接状态、推送计数和最近一条推送、长连接往返测试（5 次） | 菜单“连接与推送” |
+| `/mars/auth` | 2 | 登录页：未知用户首次登录即注册，之后必须同密码；可选短连接或长连接，显示令牌和耗时 | 菜单“登录 Auth” |
+| `/mars/jointopic`、`/mars/lefttopic` | 5、7 | 话题订阅页：对当前长连接订阅或退订话题，需先登录；退订状态保存在本机，重连后自动恢复 | 菜单“话题订阅” |
 
 说明：
 
@@ -111,6 +113,9 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 - 大包页发送文本 `64KB` 或 `128KB` 时，服务端返回对应大小的随机数据（65536 / 131072 字节）。
 - 新增代码位于 `app/src/main/java/com/tencent/mars/sample/api/`。
 - 推送由服务端下发给“其他”长连接客户端，发送者自己收不到，验证需要两台设备。
+- 登录令牌只保存在内存，服务端用户和令牌也只在内存里，服务端重启后都会丢失；令牌失效时订阅页会提示重新登录。聊天发送和话题列表不强制登录，已登录时聊天会带上令牌。
+- 加入/离开话题属于“当前长连接”：服务端让每个新连接默认订阅全部话题，所以 App 在长连接重连后会重新对已退订的话题发送离开请求。
+- 密码在服务端以 SHA-256 摘要保存（无盐），仅用于示例；不要把这套机制用于真实账号。
 - UI 自动化测试：`ApiFeaturesUiTest`（UI Automator，6 项）。运行全部测试：`adb shell am instrument -w -e package com.tencent.mars.sample -e notClass com.tencent.mars.sample.BenchMarkInstrumentedTest com.tencent.mars.sample.test/android.support.test.runner.AndroidJUnitRunner`。需先设置 `adb reverse` 8080/8081，且服务端可能因机器繁忙响应很慢，测试已按此放宽超时。
 - 同时只有一个 App 在前台时测试才稳定；真机上其他应用抢占前台会打断自动化操作。
 

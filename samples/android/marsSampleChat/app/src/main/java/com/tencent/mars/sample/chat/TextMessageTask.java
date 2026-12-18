@@ -19,6 +19,7 @@ import android.os.Looper;
 
 import com.tencent.mars.sample.SampleApplicaton;
 import com.tencent.mars.sample.chat.proto.Chat;
+import com.tencent.mars.sample.core.AuthManager;
 import com.tencent.mars.sample.proto.Main;
 import com.tencent.mars.sample.wrapper.TaskProperty;
 import com.tencent.mars.sample.wrapper.remote.NanoMarsTaskWrapper;
@@ -49,7 +50,8 @@ public class TextMessageTask extends NanoMarsTaskWrapper<Chat.SendMessageRequest
 
         // TODO: Better not holding vm
 
-        request.setAccessToken("test_token");
+        // The server does not enforce the token here, so chatting also works without logging in.
+        request.setAccessToken(AuthManager.isLoggedIn() ? AuthManager.token() : "test_token");
         request.setFrom(SampleApplicaton.accountInfo.userName);
         request.setTo("all");
         request.setText(text);

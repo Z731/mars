@@ -125,6 +125,79 @@ public class ApiFeaturesUiTest {
         selectFilterAndExpect("热门 HOT", "3", "STN Discuss", "SDT Discuss", "iOS Discuss");
     }
 
+    // The first Back may only close the soft keyboard, so press it until the topic list is visible again.
+    private void backToTopicList() {
+        for (int i = 0; i < 3 && !device.hasObject(res("conversation_info")); i++) {
+            device.pressBack();
+            device.waitForIdle(1000);
+        }
+        waitFor(res("conversation_info"), SHORT_WAIT);
+    }
+
+    private void login(String user, String password) {
+        openMenuItem("登录 Auth");
+        UiObject2 userEdit = waitFor(res("login_user"), SHORT_WAIT);
+        userEdit.setText(user);
+        waitFor(res("login_password"), SHORT_WAIT).setText(password);
+        click(res("login_submit"));
+    }
+
+    @Test
+    public void auth_firstLoginRegistersAndSecondLoginNeedsSamePassword() {
+        String user = "t" + (System.currentTimeMillis() % 100000000L);
+
+        login(user, "pw1");
+        waitFor(resWithText("login_result", "登录成功（新注册）"), NET_WAIT);
+        waitFor(resWithText("login_status", "已登录：" + user), SHORT_WAIT);
+
+        // Same user, different password: the server rejects it and the token is kept.
+        waitFor(res("login_password"), SHORT_WAIT).setText("other");
+        click(res("login_submit"));
+        waitFor(resWithText("login_result", "wrong password"), NET_WAIT);
+    }
+
+    @Test
+    public void auth_longLinkLoginWorks() {
+        String user = "l" + (System.currentTimeMillis() % 100000000L);
+
+        openMenuItem("登录 Auth");
+        waitFor(res("login_user"), SHORT_WAIT).setText(user);
+        waitFor(res("login_password"), SHORT_WAIT).setText("pw");
+        click(By.text("长连接"));
+        click(res("login_submit"));
+
+        waitFor(resWithText("login_result", "长连接"), NET_WAIT);
+        waitFor(resWithText("login_status", "已登录：" + user), SHORT_WAIT);
+    }
+
+    @Test
+    public void subscription_requiresLogin() {
+        openMenuItem("登录 Auth");
+        click(res("login_logout"));
+        backToTopicList();
+
+        openMenuItem("话题订阅");
+        waitFor(resWithText("sub_banner", "未登录"), SHORT_WAIT);
+        waitFor(By.text("STN Discuss"), NET_WAIT).click();
+        waitFor(resWithText("sub_status", "请先登录"), SHORT_WAIT);
+    }
+
+    @Test
+    public void subscription_leaveAndJoinTopic() {
+        login("sub" + (System.currentTimeMillis() % 100000L), "pw");
+        waitFor(resWithText("login_status", "已登录"), NET_WAIT);
+        backToTopicList();
+
+        openMenuItem("话题订阅");
+        UiObject2 topic = waitFor(By.text("STN Discuss"), NET_WAIT);
+
+        topic.click();
+        waitFor(resWithText("sub_status", "已退订 STN Discuss"), NET_WAIT);
+
+        waitFor(By.text("STN Discuss"), SHORT_WAIT).click();
+        waitFor(resWithText("sub_status", "已订阅 STN Discuss"), NET_WAIT);
+    }
+
     @Test
     public void hello_shortLinkEchoesUserName() {
         openMenuItem("问候 Hello");

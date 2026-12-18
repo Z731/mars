@@ -25,6 +25,32 @@ public final class Topic {
      */
     com.google.protobuf.ByteString
         getTopicBytes();
+
+    /**
+     * <code>optional string access_token = 2;</code>
+     *
+     * <pre>
+     * Token issued by /mars/auth; required to join or leave a topic.
+     * </pre>
+     */
+    boolean hasAccessToken();
+    /**
+     * <code>optional string access_token = 2;</code>
+     *
+     * <pre>
+     * Token issued by /mars/auth; required to join or leave a topic.
+     * </pre>
+     */
+    java.lang.String getAccessToken();
+    /**
+     * <code>optional string access_token = 2;</code>
+     *
+     * <pre>
+     * Token issued by /mars/auth; required to join or leave a topic.
+     * </pre>
+     */
+    com.google.protobuf.ByteString
+        getAccessTokenBytes();
   }
   /**
    * Protobuf type {@code com.tencent.mars.sample.chat.proto.TopicRequest}
@@ -82,6 +108,12 @@ public final class Topic {
               com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000001;
               topic_ = bs;
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              accessToken_ = bs;
               break;
             }
           }
@@ -166,8 +198,63 @@ public final class Topic {
       }
     }
 
+    public static final int ACCESS_TOKEN_FIELD_NUMBER = 2;
+    private java.lang.Object accessToken_;
+    /**
+     * <code>optional string access_token = 2;</code>
+     *
+     * <pre>
+     * Token issued by /mars/auth; required to join or leave a topic.
+     * </pre>
+     */
+    public boolean hasAccessToken() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>optional string access_token = 2;</code>
+     *
+     * <pre>
+     * Token issued by /mars/auth; required to join or leave a topic.
+     * </pre>
+     */
+    public java.lang.String getAccessToken() {
+      java.lang.Object ref = accessToken_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          accessToken_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string access_token = 2;</code>
+     *
+     * <pre>
+     * Token issued by /mars/auth; required to join or leave a topic.
+     * </pre>
+     */
+    public com.google.protobuf.ByteString
+        getAccessTokenBytes() {
+      java.lang.Object ref = accessToken_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        accessToken_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
     private void initFields() {
       topic_ = "";
+      accessToken_ = "";
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
@@ -189,6 +276,9 @@ public final class Topic {
       if (((bitField0_ & 0x00000001) == 0x00000001)) {
         output.writeBytes(1, getTopicBytes());
       }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeBytes(2, getAccessTokenBytes());
+      }
       getUnknownFields().writeTo(output);
     }
 
@@ -201,6 +291,10 @@ public final class Topic {
       if (((bitField0_ & 0x00000001) == 0x00000001)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBytesSize(1, getTopicBytes());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(2, getAccessTokenBytes());
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -321,6 +415,8 @@ public final class Topic {
         super.clear();
         topic_ = "";
         bitField0_ = (bitField0_ & ~0x00000001);
+        accessToken_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
         return this;
       }
 
@@ -353,6 +449,10 @@ public final class Topic {
           to_bitField0_ |= 0x00000001;
         }
         result.topic_ = topic_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.accessToken_ = accessToken_;
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -372,6 +472,11 @@ public final class Topic {
         if (other.hasTopic()) {
           bitField0_ |= 0x00000001;
           topic_ = other.topic_;
+          onChanged();
+        }
+        if (other.hasAccessToken()) {
+          bitField0_ |= 0x00000002;
+          accessToken_ = other.accessToken_;
           onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
@@ -477,6 +582,106 @@ public final class Topic {
   }
   bitField0_ |= 0x00000001;
         topic_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object accessToken_ = "";
+      /**
+       * <code>optional string access_token = 2;</code>
+       *
+       * <pre>
+       * Token issued by /mars/auth; required to join or leave a topic.
+       * </pre>
+       */
+      public boolean hasAccessToken() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>optional string access_token = 2;</code>
+       *
+       * <pre>
+       * Token issued by /mars/auth; required to join or leave a topic.
+       * </pre>
+       */
+      public java.lang.String getAccessToken() {
+        java.lang.Object ref = accessToken_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            accessToken_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string access_token = 2;</code>
+       *
+       * <pre>
+       * Token issued by /mars/auth; required to join or leave a topic.
+       * </pre>
+       */
+      public com.google.protobuf.ByteString
+          getAccessTokenBytes() {
+        java.lang.Object ref = accessToken_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          accessToken_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string access_token = 2;</code>
+       *
+       * <pre>
+       * Token issued by /mars/auth; required to join or leave a topic.
+       * </pre>
+       */
+      public Builder setAccessToken(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        accessToken_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string access_token = 2;</code>
+       *
+       * <pre>
+       * Token issued by /mars/auth; required to join or leave a topic.
+       * </pre>
+       */
+      public Builder clearAccessToken() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        accessToken_ = getDefaultInstance().getAccessToken();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string access_token = 2;</code>
+       *
+       * <pre>
+       * Token issued by /mars/auth; required to join or leave a topic.
+       * </pre>
+       */
+      public Builder setAccessTokenBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        accessToken_ = value;
         onChanged();
         return this;
       }
@@ -634,6 +839,14 @@ public final class Topic {
        * <code>ERR_SYS = -1;</code>
        */
       ERR_SYS(1, -1),
+      /**
+       * <code>ERR_AUTH = -2;</code>
+       */
+      ERR_AUTH(2, -2),
+      /**
+       * <code>ERR_NO_TOPIC = -3;</code>
+       */
+      ERR_NO_TOPIC(3, -3),
       ;
 
       /**
@@ -644,6 +857,14 @@ public final class Topic {
        * <code>ERR_SYS = -1;</code>
        */
       public static final int ERR_SYS_VALUE = -1;
+      /**
+       * <code>ERR_AUTH = -2;</code>
+       */
+      public static final int ERR_AUTH_VALUE = -2;
+      /**
+       * <code>ERR_NO_TOPIC = -3;</code>
+       */
+      public static final int ERR_NO_TOPIC_VALUE = -3;
 
 
       public final int getNumber() { return value; }
@@ -652,6 +873,8 @@ public final class Topic {
         switch (value) {
           case 0: return ERR_OK;
           case -1: return ERR_SYS;
+          case -2: return ERR_AUTH;
+          case -3: return ERR_NO_TOPIC;
           default: return null;
         }
       }
@@ -1164,10 +1387,12 @@ public final class Topic {
   static {
     java.lang.String[] descriptorData = {
       "\n\013topic.proto\022\"com.tencent.mars.sample.c" +
-      "hat.proto\"\035\n\014TopicRequest\022\r\n\005topic\030\001 \002(\t" +
-      "\"]\n\rTopicResponse\022\020\n\010err_code\030\001 \002(\005\022\017\n\007e" +
-      "rr_msg\030\002 \002(\t\")\n\005Error\022\n\n\006ERR_OK\020\000\022\024\n\007ERR" +
-      "_SYS\020\377\377\377\377\377\377\377\377\377\001"
+      "hat.proto\"3\n\014TopicRequest\022\r\n\005topic\030\001 \002(\t" +
+      "\022\024\n\014access_token\030\002 \001(\t\"\217\001\n\rTopicResponse" +
+      "\022\020\n\010err_code\030\001 \002(\005\022\017\n\007err_msg\030\002 \002(\t\"[\n\005E" +
+      "rror\022\n\n\006ERR_OK\020\000\022\024\n\007ERR_SYS\020\377\377\377\377\377\377\377\377\377\001\022\025" +
+      "\n\010ERR_AUTH\020\376\377\377\377\377\377\377\377\377\001\022\031\n\014ERR_NO_TOPIC\020\375\377" +
+      "\377\377\377\377\377\377\377\001"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -1186,7 +1411,7 @@ public final class Topic {
     internal_static_com_tencent_mars_sample_chat_proto_TopicRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_tencent_mars_sample_chat_proto_TopicRequest_descriptor,
-        new java.lang.String[] { "Topic", });
+        new java.lang.String[] { "Topic", "AccessToken", });
     internal_static_com_tencent_mars_sample_chat_proto_TopicResponse_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_com_tencent_mars_sample_chat_proto_TopicResponse_fieldAccessorTable = new

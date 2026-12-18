@@ -50,25 +50,49 @@ public class TopicChats {
     }
 
     /**
-     *
+     * Subscribes a connection to every topic; used when a client connects.
      * @param context
      */
     public void joinTopic(ChannelHandlerContext context) {
         for (String topicName : topicJoiners.keySet()) {
-            if (!topicJoiners.get(topicName).contains(context)) {
-                topicJoiners.get(topicName).offer(context);
-            }
+            joinTopic(context, topicName);
         }
     }
 
     /**
-     *
+     * @return false when the topic does not exist
+     */
+    public boolean joinTopic(ChannelHandlerContext context, String topicName) {
+        ConcurrentLinkedDeque<ChannelHandlerContext> ctxs = topicJoiners.get(topicName);
+        if (ctxs == null) {
+            return false;
+        }
+        if (!ctxs.contains(context)) {
+            ctxs.offer(context);
+        }
+        return true;
+    }
+
+    /**
+     * Unsubscribes a connection from every topic; used when a client goes away.
      * @param context
      */
     public void leftTopic(ChannelHandlerContext context) {
         for (String topicName : topicJoiners.keySet()) {
-            topicJoiners.get(topicName).remove(context);
+            leftTopic(context, topicName);
         }
+    }
+
+    /**
+     * @return false when the topic does not exist
+     */
+    public boolean leftTopic(ChannelHandlerContext context, String topicName) {
+        ConcurrentLinkedDeque<ChannelHandlerContext> ctxs = topicJoiners.get(topicName);
+        if (ctxs == null) {
+            return false;
+        }
+        ctxs.remove(context);
+        return true;
     }
 
     /**

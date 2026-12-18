@@ -37,6 +37,9 @@ public class StatisticHandler extends BusinessHandler {
 
     public static volatile LinkedBlockingDeque<String> flows = new LinkedBlockingDeque<>();
 
+    // ConnectStatus value reported by Mars once the link is up.
+    private static final int CONNECTED = 4;
+
     public static volatile long wifiRecvFlow = 0;
     public static volatile long wifiSendFlow = 0;
     public static volatile long mobileRecvFlow = 0;
@@ -54,7 +57,11 @@ public class StatisticHandler extends BusinessHandler {
                 return true;
                 case BaseConstants.CONNSTATUS_CMDID: {
                     String[] status = new String(pushMessage.buffer, Charset.forName("UTF-8")).split(",");
-                    ConnectionState.get().onConnectStatus(Integer.parseInt(status[0]), Integer.parseInt(status[1]));
+                    int longLink = Integer.parseInt(status[1]);
+                    ConnectionState.get().onConnectStatus(Integer.parseInt(status[0]), longLink);
+                    if (longLink == CONNECTED) {
+                        SubscriptionManager.reapply();
+                    }
                 }
                 return true;
                 case BaseConstants.FLOW_CMDID: {
