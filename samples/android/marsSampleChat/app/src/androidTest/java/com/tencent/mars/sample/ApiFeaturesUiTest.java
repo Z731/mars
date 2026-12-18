@@ -92,14 +92,37 @@ public class ApiFeaturesUiTest {
         waitFor(By.text("SDT Discuss"), SHORT_WAIT);
     }
 
-    @Test
-    public void getConvList_nonDefaultFilterShowsNoTopicsInsteadOfFailure() {
+    private void selectFilterAndExpect(String filterTitle, String topicCount, String... topics) {
         waitForTopics();
 
         openMenuItem("话题筛选");
-        click(By.text("全部 ALL"));
+        click(By.text(filterTitle));
 
-        waitFor(resWithText("conversation_info", "暂无话题"), NET_WAIT);
+        waitFor(resWithText("conversation_info", filterTitle + " · " + topicCount + " 个话题"), NET_WAIT);
+        for (String topic : topics) {
+            waitFor(By.text(topic), SHORT_WAIT);
+        }
+    }
+
+    @Test
+    public void getConvList_allFilterShowsEveryTopic() {
+        selectFilterAndExpect("全部 ALL", "5",
+                "STN Discuss", "Xlog Discuss", "SDT Discuss", "Android Discuss", "iOS Discuss");
+    }
+
+    @Test
+    public void getConvList_nearByFilterShowsNearbyTopics() {
+        selectFilterAndExpect("附近 NEAR_BY", "2", "STN Discuss", "Android Discuss");
+    }
+
+    @Test
+    public void getConvList_friendsFilterShowsFriendsTopics() {
+        selectFilterAndExpect("好友 FRIENDS", "3", "Xlog Discuss", "SDT Discuss", "iOS Discuss");
+    }
+
+    @Test
+    public void getConvList_hotFilterShowsHotTopics() {
+        selectFilterAndExpect("热门 HOT", "3", "STN Discuss", "SDT Discuss", "iOS Discuss");
     }
 
     @Test

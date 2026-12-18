@@ -32,12 +32,6 @@ public class TopicChats {
 
     public static Logger logger = Logger.getLogger(TopicChats.class.getName());
 
-    private String[][] conDetails = new String[][]{
-            new String[] {"Mars", "0", "STN Discuss"},
-            new String[] {"Mars", "1", "Xlog Discuss"},
-            new String[] {"Mars", "2", "SDT Discuss"}
-    };
-
     public ConcurrentHashMap<String, ConcurrentLinkedDeque<ChannelHandlerContext>> topicJoiners = new ConcurrentHashMap<>();
 
     private static TopicChats topicChats = new TopicChats();
@@ -48,9 +42,9 @@ public class TopicChats {
 
     private TopicChats() {
 
-        for (int i = 0; i < conDetails.length; i++) {
+        for (TopicCatalog.Topic topic : TopicCatalog.all()) {
             ConcurrentLinkedDeque<ChannelHandlerContext> ctxs = new ConcurrentLinkedDeque<>();
-            topicJoiners.put(conDetails[i][1], ctxs);
+            topicJoiners.put(topic.id, ctxs);
         }
 
     }

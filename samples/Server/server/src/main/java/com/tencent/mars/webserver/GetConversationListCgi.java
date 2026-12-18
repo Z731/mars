@@ -14,6 +14,7 @@
 
 package com.tencent.mars.webserver;
 
+import com.tencent.mars.logicserver.TopicCatalog;
 import com.tencent.mars.sample.proto.Main;
 import com.tencent.mars.utils.LogUtils;
 
@@ -58,12 +59,6 @@ public class GetConversationListCgi {
 
     Logger logger = Logger.getLogger(GetConversationListCgi.class.getName());
 
-    private String[][] conDetails = new String[][]{
-            new String[] {"Mars", "0", "STN Discuss"},
-            new String[] {"Mars", "1", "Xlog Discuss"},
-            new String[] {"Mars", "2", "SDT Discuss"}
-    };
-
     @POST()
     @Consumes("application/octet-stream")
     @Produces("application/octet-stream")
@@ -73,16 +68,14 @@ public class GetConversationListCgi {
 
             logger.info(LogUtils.format("request from access_token=%s, type=%d", request.getAccessToken(), request.getType()));
 
-            // Filters other than DEFAULT have no topics: answer with an empty list, not an error.
+            // Unknown filter values yield an empty list, which is a valid answer.
             List<Main.Conversation> conversationList = new LinkedList<Main.Conversation>();
-            if (request.getType() == Main.ConversationListRequest.FilterType.DEFAULT_VALUE) {
-                for (String[] conv : conDetails) {
-                    conversationList.add(Main.Conversation.newBuilder()
-                            .setName(conv[0])
-                            .setTopic(conv[1])
-                            .setNotice(conv[2])
-                            .build());
-                }
+            for (TopicCatalog.Topic topic : TopicCatalog.forFilter(request.getType())) {
+                conversationList.add(Main.Conversation.newBuilder()
+                        .setName(topic.name)
+                        .setTopic(topic.id)
+                        .setNotice(topic.notice)
+                        .build());
             }
 
             final Main.ConversationListResponse response = Main.ConversationListResponse.newBuilder()

@@ -106,7 +106,8 @@ Debug 配置位于 [DebugMarsServiceProfile.java](wrapper/src/main/java/com/tenc
 
 说明：
 
-- 服务端对非 DEFAULT 的话题筛选返回 HTTP 204（没有话题），App 将其显示为“该筛选下暂无话题”，而不是失败。
+- 话题由服务端 `TopicCatalog` 统一维护，共 5 个：DEFAULT 返回前 3 个，ALL 返回全部 5 个，NEAR_BY 返回 2 个，FRIENDS 返回 3 个，HOT 返回 3 个；未知筛选值返回空列表。列表接口与长连接推送订阅共用这份目录，所以每个列出的话题都能收到推送。
+- 服务端对没有话题的筛选返回空响应体，App 将其显示为“该筛选下暂无话题”，而不是失败。
 - 大包页发送文本 `64KB` 或 `128KB` 时，服务端返回对应大小的随机数据（65536 / 131072 字节）。
 - 新增代码位于 `app/src/main/java/com/tencent/mars/sample/api/`。
 - 推送由服务端下发给“其他”长连接客户端，发送者自己收不到，验证需要两台设备。
